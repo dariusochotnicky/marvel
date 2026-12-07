@@ -30,7 +30,7 @@ GAME_HTML = """<!DOCTYPE html>
     }
     .app {
       width: 100%;
-      max-width: 800px;
+      max-width: 820px;
       background: rgba(13, 21, 38, 0.95);
       border: 1px solid rgba(248, 113, 113, 0.25);
       border-radius: 22px;
@@ -95,7 +95,7 @@ GAME_HTML = """<!DOCTYPE html>
     .lobby-sub {
       color: #cbd5e1;
       font-size: 0.94rem;
-      max-width: 580px;
+      max-width: 620px;
       margin: 0 auto 20px;
       line-height: 1.5;
     }
@@ -323,6 +323,7 @@ GAME_HTML = """<!DOCTYPE html>
     <div class="top">
       <div class="brand">MARV<span>ELLION</span></div>
       <div class="hud">
+        <div class="badge" id="hudDaily">Daily Set: ---</div>
         <div class="badge" id="hudQ">Question: 0 / 10</div>
         <div class="badge" id="hudTime">Time: 20.0s</div>
         <div class="badge" id="hudScore">Points: 0</div>
@@ -335,27 +336,27 @@ GAME_HTML = """<!DOCTYPE html>
     <div id="lobbyView" class="lobby-box">
       <h1>Welcome to MAVELLION</h1>
       <p class="lobby-sub">
-        10 questions, 20 seconds each. The rarer and more niche your valid Marvel answer is,
-        the higher the tier — and the higher Iron Man blasts off.
+        MCU, Sonyverse, Fox X-Men, comics, cosmic entities, weapons, realms, and more.
+        Every day brings a fresh 10-question lineup — rarer answers send Iron Man higher.
       </p>
 
       <div class="lobby-rules">
         <div class="rule-card">
-          <strong>10 Questions • 20s Timer</strong>
-          Answer fast before the timer runs out, or use Skip if you want to move on.
+          <strong>Daily Rotation • 10 Qs</strong>
+          A fresh set of 10 Marvel questions rotates every day across movies, TV, and comics.
         </div>
         <div class="rule-card">
           <strong>6 Rarity Tiers</strong>
           10 • 15 • 30 • 60 • 85 • <strong>100 pts ONE ABOVE ALL</strong>. No repeats per round.
         </div>
         <div class="rule-card">
-          <strong>Typo &amp; Alias Check</strong>
-          Minor spelling slips and known character aliases are automatically recognized.
+          <strong>20s Timer + Iron Man</strong>
+          20 seconds per question with typo &amp; alias matching. Higher tiers boost Iron Man's flight.
         </div>
       </div>
 
       <button id="btnStartRound" class="btn gold" type="button" style="padding:14px 28px;font-size:1rem;">
-        Start Round
+        Start Today's Round
       </button>
     </div>
 
@@ -375,7 +376,7 @@ GAME_HTML = """<!DOCTYPE html>
       </div>
 
       <div class="flight-stage">
-        <canvas id="ironCanvas" width="740" height="150"></canvas>
+        <canvas id="ironCanvas" width="760" height="150"></canvas>
       </div>
 
       <div class="q-card">
@@ -409,18 +410,66 @@ GAME_HTML = """<!DOCTYPE html>
   <script>
     const MARVEL_QUESTIONS = [
       {
-        cat: "Marvel Characters",
-        q: "Name a character from the Marvel universe (rarer = more points):",
+        cat: "MCU Movies & Series",
+        q: "Name a character or hero featured in the MCU:",
         pool: [
           { name: "Iron Man", aliases: ["tony stark"], pts: 10, label: "Civilian" },
-          { name: "Spider-Man", aliases: ["spiderman", "peter parker"], pts: 10, label: "Civilian" },
-          { name: "Thor", aliases: ["thor odinson"], pts: 10, label: "Civilian" },
-          { name: "Moon Knight", aliases: ["marc spector"], pts: 15, label: "Street Hero" },
+          { name: "Captain America", aliases: ["steve rogers"], pts: 10, label: "Civilian" },
+          { name: "Doctor Strange", aliases: ["stephen strange"], pts: 15, label: "Street Hero" },
+          { name: "Scarlet Witch", aliases: ["wanda maximoff", "wanda"], pts: 15, label: "Street Hero" },
+          { name: "Shang-Chi", aliases: ["shang chi"], pts: 30, label: "Avenger" },
+          { name: "Kate Bishop", aliases: [], pts: 30, label: "Avenger" },
+          { name: "Agatha Harkness", aliases: ["agatha"], pts: 60, label: "Cosmic" },
+          { name: "He Who Remains", aliases: [], pts: 85, label: "Omega" },
+          { name: "Arishem", aliases: ["arishem the judge"], pts: 85, label: "Omega" },
+          { name: "Madisynn", aliases: [], pts: 100, label: "ONE ABOVE ALL" },
+          { name: "Wongers", aliases: [], pts: 100, label: "ONE ABOVE ALL" }
+        ]
+      },
+      {
+        cat: "Sony Spider-Man Universe",
+        q: "Name a character or symbiote from Sony's Spider-Man / Venom universe:",
+        pool: [
+          { name: "Venom", aliases: ["eddie brock"], pts: 10, label: "Civilian" },
+          { name: "Carnage", aliases: ["cletus kasady"], pts: 15, label: "Street Hero" },
+          { name: "Morbius", aliases: ["michael morbius"], pts: 30, label: "Avenger" },
+          { name: "Riot", aliases: [], pts: 30, label: "Avenger" },
+          { name: "Toxin", aliases: ["patrick mulligan"], pts: 60, label: "Cosmic" },
+          { name: "Shriek", aliases: ["frances barrison"], pts: 60, label: "Cosmic" },
+          { name: "Madame Web", aliases: ["cassandra webb"], pts: 85, label: "Omega" },
+          { name: "Kraven", aliases: ["kraven the hunter", "sergei kravinov"], pts: 85, label: "Omega" },
+          { name: "Mrs. Chen", aliases: ["mrs chen"], pts: 100, label: "ONE ABOVE ALL" },
+          { name: "Vermin", aliases: ["edward whelan"], pts: 100, label: "ONE ABOVE ALL" }
+        ]
+      },
+      {
+        cat: "Fox X-Men Universe",
+        q: "Name a character from the Fox X-Men films:",
+        pool: [
+          { name: "Wolverine", aliases: ["logan"], pts: 10, label: "Civilian" },
+          { name: "Deadpool", aliases: ["wade wilson"], pts: 10, label: "Civilian" },
+          { name: "Magneto", aliases: ["erik lehnsherr"], pts: 15, label: "Street Hero" },
+          { name: "Mystique", aliases: ["raven darkholme"], pts: 15, label: "Street Hero" },
+          { name: "Quicksilver", aliases: ["peter maximoff"], pts: 30, label: "Avenger" },
+          { name: "Cable", aliases: ["nathan summers"], pts: 30, label: "Avenger" },
+          { name: "X-23", aliases: ["laura kinney", "laura"], pts: 60, label: "Cosmic" },
+          { name: "Caliban", aliases: [], pts: 85, label: "Omega" },
+          { name: "Blink", aliases: ["clarice ferguson"], pts: 85, label: "Omega" },
+          { name: "Beak", aliases: ["barnell bohusk"], pts: 100, label: "ONE ABOVE ALL" },
+          { name: "Darwin", aliases: ["armando munoz"], pts: 100, label: "ONE ABOVE ALL" }
+        ]
+      },
+      {
+        cat: "Marvel Comics Deep Cuts",
+        q: "Name a Marvel character known especially from the comics:",
+        pool: [
+          { name: "Spider-Man", aliases: ["peter parker"], pts: 10, label: "Civilian" },
           { name: "Daredevil", aliases: ["matt murdock"], pts: 15, label: "Street Hero" },
           { name: "Nova", aliases: ["richard rider", "sam alexander"], pts: 30, label: "Avenger" },
-          { name: "Beta Ray Bill", aliases: ["bill"], pts: 60, label: "Cosmic" },
-          { name: "Sentry", aliases: ["robert reynolds", "bob reynolds"], pts: 60, label: "Cosmic" },
+          { name: "Sentry", aliases: ["robert reynolds"], pts: 60, label: "Cosmic" },
+          { name: "Beta Ray Bill", aliases: [], pts: 60, label: "Cosmic" },
           { name: "Molecule Man", aliases: ["owen reece"], pts: 85, label: "Omega" },
+          { name: "Blue Marvel", aliases: ["adam brashear"], pts: 85, label: "Omega" },
           { name: "ForgetMeNot", aliases: ["forget me not"], pts: 100, label: "ONE ABOVE ALL" },
           { name: "Doop", aliases: [], pts: 100, label: "ONE ABOVE ALL" }
         ]
@@ -429,7 +478,6 @@ GAME_HTML = """<!DOCTYPE html>
         cat: "Avengers & Teams",
         q: "Name a member or character tied to the Avengers:",
         pool: [
-          { name: "Captain America", aliases: ["steve rogers", "cap"], pts: 10, label: "Civilian" },
           { name: "Hulk", aliases: ["bruce banner"], pts: 10, label: "Civilian" },
           { name: "Black Widow", aliases: ["natasha romanoff"], pts: 10, label: "Civilian" },
           { name: "Hawkeye", aliases: ["clint barton"], pts: 15, label: "Street Hero" },
@@ -442,11 +490,9 @@ GAME_HTML = """<!DOCTYPE html>
         ]
       },
       {
-        cat: "X-Men & Mutants",
-        q: "Name a mutant from the X-Men universe:",
+        cat: "Mutants & Krakoa",
+        q: "Name a mutant from the X-Men / mutant lore:",
         pool: [
-          { name: "Wolverine", aliases: ["logan", "james howlett"], pts: 10, label: "Civilian" },
-          { name: "Magneto", aliases: ["erik lehnsherr", "max eisenhardt"], pts: 10, label: "Civilian" },
           { name: "Storm", aliases: ["ororo munroe"], pts: 15, label: "Street Hero" },
           { name: "Nightcrawler", aliases: ["kurt wagner"], pts: 15, label: "Street Hero" },
           { name: "Gambit", aliases: ["remy lebeau"], pts: 30, label: "Avenger" },
@@ -478,11 +524,9 @@ GAME_HTML = """<!DOCTYPE html>
         q: "Name a villain or anti-hero from Marvel:",
         pool: [
           { name: "Loki", aliases: ["loki laufeyson"], pts: 10, label: "Civilian" },
-          { name: "Venom", aliases: ["eddie brock"], pts: 10, label: "Civilian" },
           { name: "Doctor Doom", aliases: ["victor von doom", "dr doom"], pts: 15, label: "Street Hero" },
           { name: "Green Goblin", aliases: ["norman osborn"], pts: 15, label: "Street Hero" },
           { name: "Kang", aliases: ["kang the conqueror"], pts: 30, label: "Avenger" },
-          { name: "Carnage", aliases: ["cletus kasady"], pts: 30, label: "Avenger" },
           { name: "Annihilus", aliases: [], pts: 60, label: "Cosmic" },
           { name: "Mephisto", aliases: [], pts: 60, label: "Cosmic" },
           { name: "Klaw", aliases: ["ulysses klaue"], pts: 85, label: "Omega" },
@@ -537,14 +581,50 @@ GAME_HTML = """<!DOCTYPE html>
           { name: "Excalibur", aliases: [], pts: 85, label: "Omega" },
           { name: "Nextwave", aliases: ["next wave"], pts: 100, label: "ONE ABOVE ALL" }
         ]
+      },
+      {
+        cat: "Comic Events & Eras",
+        q: "Name a major Marvel comic storyline, event, or run:",
+        pool: [
+          { name: "Civil War", aliases: [], pts: 10, label: "Civilian" },
+          { name: "Infinity Gauntlet", aliases: [], pts: 15, label: "Street Hero" },
+          { name: "Secret Wars", aliases: [], pts: 15, label: "Street Hero" },
+          { name: "House of M", aliases: [], pts: 30, label: "Avenger" },
+          { name: "Days of Future Past", aliases: [], pts: 30, label: "Avenger" },
+          { name: "Annihilation", aliases: [], pts: 60, label: "Cosmic" },
+          { name: "Planet Hulk", aliases: [], pts: 60, label: "Cosmic" },
+          { name: "King in Black", aliases: [], pts: 85, label: "Omega" },
+          { name: "War of Kings", aliases: [], pts: 85, label: "Omega" },
+          { name: "Empyre", aliases: [], pts: 100, label: "ONE ABOVE ALL" },
+          { name: "Axiom", aliases: ["ax judgment day", "judgment day"], pts: 100, label: "ONE ABOVE ALL" }
+        ]
       }
     ];
 
     const TOTAL_QUESTIONS = 10;
     const SECONDS_PER_Q = 20.0;
 
+    function getTodayInfo() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const dateStr = `${y}-${m}-${d}`;
+      const dayNumber = Math.floor(Date.UTC(y, now.getMonth(), now.getDate()) / 86400000);
+      return { dateStr, dayNumber };
+    }
+
+    function seededRandom(seed) {
+      let t = seed >>> 0;
+      return function () {
+        t += 0x6D2B79F5;
+        let x = Math.imul(t ^ (t >>> 15), 1 | t);
+        x ^= x + Math.imul(x ^ (x >>> 7), 61 | x);
+        return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
     // Pixelated Iron Man sprite (11 cols x 14 rows)
-    // R = crimson armor, Y = gold faceplate/trim, C = arc reactor / eyes, F = thruster flame
     const IRON_SPRITE = [
       "....RRR....",
       "...RRRRR...",
@@ -571,7 +651,6 @@ GAME_HTML = """<!DOCTYPE html>
     const ironCanvas = document.getElementById("ironCanvas");
     const ironCtx = ironCanvas.getContext("2d");
 
-    // Flight state: altitude (0 = ground, 1 = high flight), velocity, flame power
     let altitude = 0.08;
     let altVel = 0;
     let flameBoost = 0.25;
@@ -584,7 +663,6 @@ GAME_HTML = """<!DOCTYPE html>
         lastFlightLabel = "DROP";
         return;
       }
-      // Higher points -> stronger upward launch & higher altitude
       const ratio = pts / 100;
       altVel = 0.45 + ratio * 1.65;
       flameBoost = 0.55 + ratio * 1.1;
@@ -592,7 +670,6 @@ GAME_HTML = """<!DOCTYPE html>
     }
 
     function updateAndDrawIronMan(dt, now) {
-      // Gentle gravity toward cruise altitude
       const cruiseAlt = 0.14;
       altVel += (cruiseAlt - altitude) * 2.2 * dt;
       altVel *= Math.pow(0.18, dt);
@@ -603,7 +680,6 @@ GAME_HTML = """<!DOCTYPE html>
       const h = ironCanvas.height;
       ironCtx.clearRect(0, 0, w, h);
 
-      // Subtle starfield / altitude grid
       ironCtx.fillStyle = "rgba(148, 163, 184, 0.18)";
       for (let i = 0; i < 16; i++) {
         const sx = ((i * 97 + now * 0.04) % (w - 20)) + 10;
@@ -611,19 +687,16 @@ GAME_HTML = """<!DOCTYPE html>
         ironCtx.fillRect(sx, sy, 2, 2);
       }
 
-      // Ground strip
       ironCtx.fillStyle = "#1e293b";
       ironCtx.fillRect(0, h - 14, w, 14);
 
       const px = 4;
-      const spriteW = 11 * px;
       const spriteH = 14 * px;
       const baseX = Math.round(w * 0.22);
       const minY = h - 14 - spriteH;
       const maxY = 10;
       const drawY = Math.round(minY - altitude * (minY - maxY));
 
-      // Exhaust plume behind/below feet
       const flameLen = Math.round((2 + flameBoost * 5 + Math.sin(now * 0.03) * 1.5) * px);
       ironCtx.fillStyle = "#f97316";
       ironCtx.fillRect(baseX + 3 * px, drawY + 12 * px, 2 * px, flameLen);
@@ -632,7 +705,6 @@ GAME_HTML = """<!DOCTYPE html>
       ironCtx.fillRect(baseX + 3 * px + 2, drawY + 12 * px, px, Math.max(px, flameLen - px));
       ironCtx.fillRect(baseX + 6 * px + 2, drawY + 12 * px, px, Math.max(px, flameLen - px));
 
-      // Draw pixel Iron Man
       for (let r = 0; r < IRON_SPRITE.length; r++) {
         const row = IRON_SPRITE[r];
         for (let c = 0; c < row.length; c++) {
@@ -643,7 +715,6 @@ GAME_HTML = """<!DOCTYPE html>
         }
       }
 
-      // Telemetry readout on right side of stage
       const altPct = Math.round((altitude / 0.95) * 100);
       ironCtx.fillStyle = "#94a3b8";
       ironCtx.font = "bold 12px Inter, sans-serif";
@@ -770,6 +841,8 @@ GAME_HTML = """<!DOCTYPE html>
     }
 
     function openLobby() {
+      const { dateStr } = getTodayInfo();
+      document.getElementById("hudDaily").textContent = `Daily: ${dateStr}`;
       locked = true;
       altitude = 0.08;
       altVel = 0;
@@ -780,15 +853,18 @@ GAME_HTML = """<!DOCTYPE html>
       showView("lobby");
     }
 
-    function buildDeck() {
-      const shuffled = [...MARVEL_QUESTIONS];
-      for (let i = shuffled.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    // Builds a fresh 10-question deck unique to today's date
+    function buildDailyDeck() {
+      const { dayNumber } = getTodayInfo();
+      const rng = seededRandom(dayNumber * 2654435761);
+      const poolCopy = [...MARVEL_QUESTIONS];
+      for (let i = poolCopy.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [poolCopy[i], poolCopy[j]] = [poolCopy[j], poolCopy[i]];
       }
       const out = [];
       for (let i = 0; i < TOTAL_QUESTIONS; i++) {
-        out.push(shuffled[i % shuffled.length]);
+        out.push(poolCopy[i % poolCopy.length]);
       }
       return out;
     }
@@ -803,7 +879,9 @@ GAME_HTML = """<!DOCTYPE html>
     }
 
     function startRound() {
-      deck = buildDeck();
+      const { dateStr } = getTodayInfo();
+      document.getElementById("hudDaily").textContent = `Daily: ${dateStr}`;
+      deck = buildDailyDeck();
       qIndex = 0;
       score = 0;
       hits = 0;
@@ -815,7 +893,7 @@ GAME_HTML = """<!DOCTYPE html>
       lastFlightLabel = "READY";
       updateUsedBar();
       highlightTier(-1);
-      document.getElementById("feedbackBox").textContent = "Round started. Type your answer and press Enter.";
+      document.getElementById("feedbackBox").textContent = `Daily set (${dateStr}) loaded. Type your answer and press Enter.`;
       showView("game");
       loadQuestion();
     }
