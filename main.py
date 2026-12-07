@@ -191,7 +191,7 @@ GAME_HTML = """<!DOCTYPE html>
     }
     #ironCanvas {
       width: 100%;
-      height: 160px;
+      height: 185px;
       display: block;
       border-radius: 10px;
     }
@@ -341,12 +341,11 @@ GAME_HTML = """<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- LOBBY VIEW -->
     <div id="lobbyView" class="lobby-box">
       <h1>Welcome to MAVELLION</h1>
       <p class="lobby-sub">
-        MCU, Sonyverse, Fox X-Men, comics, cosmic entities, weapons, realms, and more.
-        One run per day — rarer answers launch Iron Man higher and closer to the lens.
+        Massive Marvel character roster across MCU, Sonyverse, Fox X-Men, and comics.
+        Rarer answers launch Iron Man higher with a big camera zoom-in.
       </p>
 
       <div class="lobby-rules">
@@ -370,7 +369,6 @@ GAME_HTML = """<!DOCTYPE html>
       <div id="lobbyLockedMsg" class="locked-note hidden"></div>
     </div>
 
-    <!-- GAME VIEW -->
     <div id="gameView" class="hidden">
       <div class="timer-bar-wrap">
         <div id="timerBar" class="timer-bar"></div>
@@ -386,24 +384,23 @@ GAME_HTML = """<!DOCTYPE html>
       </div>
 
       <div class="flight-stage">
-        <canvas id="ironCanvas" width="760" height="160"></canvas>
+        <canvas id="ironCanvas" width="760" height="185"></canvas>
       </div>
 
       <div class="q-card">
-        <div class="q-meta" id="qCategory">Marvel • Question 1 / 10</div>
+        <div class="q-meta" id="qCategory">Marvel Characters • Question 1 / 10</div>
         <div class="q-text" id="qPrompt">Loading question...</div>
         <div class="input-group">
-          <input id="ansInput" type="text" placeholder="Type a Marvel answer..." autocomplete="off" />
+          <input id="ansInput" type="text" placeholder="Type a Marvel character..." autocomplete="off" />
           <button id="btnSubmit" class="btn gold" type="button">Submit</button>
           <button id="btnSkip" class="btn ghost" type="button">Skip</button>
         </div>
       </div>
 
-      <div class="feedback" id="feedbackBox">Ready. Type your answer and press Enter.</div>
+      <div class="feedback" id="feedbackBox">Ready. Type a Marvel character and press Enter.</div>
       <div class="used-bar" id="usedAnswersBar">Used this round: <strong>none yet</strong></div>
     </div>
 
-    <!-- END SUMMARY VIEW -->
     <div id="endView" class="summary-box hidden">
       <div class="summary-head">
         <h2>MAVELLION Daily Run Complete (10 / 10)</h2>
@@ -426,9 +423,9 @@ GAME_HTML = """<!DOCTYPE html>
       100: "ONE ABOVE ALL"
     };
 
-    // Broad curated Marvel knowledge base (MCU, Sonyverse, Fox, Comics, Symbiotes, Artifacts, Realms, Teams, Events)
-    const MARVEL_KNOWLEDGE = [
-      // 10 pts - Civilian / Core icons
+    // Dedicated Marvel Characters database (can be moved to its own GitHub repo and fetched via URL if desired)
+    const MARVEL_CHARACTERS_DB = [
+      // 10 pts - Civilian / Mainstream icons
       { name: "Iron Man", aliases: ["tony stark", "ironman"], pts: 10 },
       { name: "Spider-Man", aliases: ["spiderman", "peter parker", "miles morales"], pts: 10 },
       { name: "Captain America", aliases: ["steve rogers", "cap", "sam wilson"], pts: 10 },
@@ -442,19 +439,8 @@ GAME_HTML = """<!DOCTYPE html>
       { name: "Thanos", aliases: [], pts: 10 },
       { name: "Groot", aliases: ["baby groot", "teen groot"], pts: 10 },
       { name: "Venom", aliases: ["eddie brock"], pts: 10 },
-      { name: "Avengers", aliases: ["the avengers"], pts: 10 },
-      { name: "X-Men", aliases: ["xmen"], pts: 10 },
-      { name: "Wakanda", aliases: [], pts: 10 },
-      { name: "Asgard", aliases: [], pts: 10 },
-      { name: "Mjolnir", aliases: ["thors hammer", "thor's hammer"], pts: 10 },
-      { name: "Infinity Gauntlet", aliases: [], pts: 10 },
-      { name: "Civil War", aliases: ["captain america civil war"], pts: 10 },
 
-      // 15 pts - Street Hero / Well-known
-      { name: "Ironheart", aliases: ["iron heart", "riri williams"], pts: 15 },
-      { name: "Maria Hill", aliases: [], pts: 15 },
-      { name: "William Stryker", aliases: ["stryker", "colonel stryker"], pts: 15 },
-      { name: "Scream", aliases: ["donna diego", "patricia robertson", "andi benton"], pts: 15 },
+      // 15 pts - Street Hero / Widely known
       { name: "Daredevil", aliases: ["matt murdock"], pts: 15 },
       { name: "Moon Knight", aliases: ["marc spector", "steven grant", "jake lockley"], pts: 15 },
       { name: "Doctor Strange", aliases: ["stephen strange", "dr strange"], pts: 15 },
@@ -464,23 +450,40 @@ GAME_HTML = """<!DOCTYPE html>
       { name: "Storm", aliases: ["ororo munroe"], pts: 15 },
       { name: "Nightcrawler", aliases: ["kurt wagner"], pts: 15 },
       { name: "Mystique", aliases: ["raven darkholme"], pts: 15 },
+      { name: "Professor X", aliases: ["charles xavier", "professor xavier"], pts: 15 },
+      { name: "Cyclops", aliases: ["scott summers"], pts: 15 },
+      { name: "Jean Grey", aliases: ["phoenix", "dark phoenix"], pts: 15 },
+      { name: "Beast", aliases: ["hank mccoy"], pts: 15 },
+      { name: "Colossus", aliases: ["piotr rasputin", "peter rasputin"], pts: 15 },
+      { name: "Rogue", aliases: ["anna marie"], pts: 15 },
+      { name: "Gambit", aliases: ["remy lebeau"], pts: 15 },
+      { name: "Ant-Man", aliases: ["ant man", "scott lang", "hank pym"], pts: 15 },
+      { name: "Black Panther", aliases: ["t'challa", "tchalla", "shuri"], pts: 15 },
+      { name: "Star-Lord", aliases: ["star lord", "peter quill"], pts: 15 },
+      { name: "Gamora", aliases: [], pts: 15 },
+      { name: "Nebula", aliases: [], pts: 15 },
+      { name: "Drax", aliases: ["drax the destroyer"], pts: 15 },
+      { name: "Rocket Raccoon", aliases: ["rocket"], pts: 15 },
+      { name: "Nick Fury", aliases: ["fury"], pts: 15 },
+      { name: "Winter Soldier", aliases: ["bucky barnes", "bucky"], pts: 15 },
+      { name: "Falcon", aliases: ["sam wilson"], pts: 15 },
+      { name: "War Machine", aliases: ["rhodey", "james rhodes"], pts: 15 },
+      { name: "Doctor Doom", aliases: ["victor von doom", "dr doom", "doom"], pts: 15 },
+      { name: "Green Goblin", aliases: ["norman osborn"], pts: 15 },
+      { name: "Doctor Octopus", aliases: ["doc ock", "otto octavius"], pts: 15 },
+      { name: "Kingpin", aliases: ["wilson fisk"], pts: 15 },
+      { name: "Punisher", aliases: ["frank castle"], pts: 15 },
       { name: "Galactus", aliases: ["galan"], pts: 15 },
       { name: "Silver Surfer", aliases: ["norrin radd", "shalla-bal"], pts: 15 },
-      { name: "Doctor Doom", aliases: ["victor von doom", "dr doom"], pts: 15 },
-      { name: "Green Goblin", aliases: ["norman osborn"], pts: 15 },
-      { name: "Guardians of the Galaxy", aliases: ["guardians"], pts: 15 },
-      { name: "Fantastic Four", aliases: ["ff", "f4"], pts: 15 },
-      { name: "Sokovia", aliases: [], pts: 15 },
-      { name: "Knowhere", aliases: [], pts: 15 },
-      { name: "Stormbreaker", aliases: [], pts: 15 },
-      { name: "Captain America's Shield", aliases: ["shield", "vibranium shield"], pts: 15 },
-      { name: "Secret Wars", aliases: [], pts: 15 },
 
-      // 30 pts - Avenger / Deeper roster
+      // 30 pts - Avenger / Strong supporting & franchise characters
+      { name: "Ironheart", aliases: ["iron heart", "riri williams"], pts: 30 },
+      { name: "Maria Hill", aliases: [], pts: 30 },
+      { name: "William Stryker", aliases: ["stryker", "colonel stryker"], pts: 30 },
+      { name: "Scream", aliases: ["donna diego", "patricia robertson", "andi benton"], pts: 30 },
       { name: "Shang-Chi", aliases: ["shang chi", "shaun"], pts: 30 },
       { name: "Kate Bishop", aliases: [], pts: 30 },
-      { name: "Wasp", aliases: ["janet van dyne", "nadia van dyne"], pts: 30 },
-      { name: "Gambit", aliases: ["remy lebeau"], pts: 30 },
+      { name: "Wasp", aliases: ["janet van dyne", "nadia van dyne", "hope van dyne"], pts: 30 },
       { name: "Magik", aliases: ["illyana rasputin", "magik darkchylde"], pts: 30 },
       { name: "Quicksilver", aliases: ["pietro maximoff", "peter maximoff"], pts: 30 },
       { name: "Cable", aliases: ["nathan summers"], pts: 30 },
@@ -490,16 +493,46 @@ GAME_HTML = """<!DOCTYPE html>
       { name: "Carnage", aliases: ["cletus kasady"], pts: 30 },
       { name: "Morbius", aliases: ["michael morbius"], pts: 30 },
       { name: "Riot", aliases: ["drake"], pts: 30 },
-      { name: "S.H.I.E.L.D.", aliases: ["shield"], pts: 30 },
-      { name: "Hydra", aliases: [], pts: 30 },
-      { name: "Krakoa", aliases: [], pts: 30 },
-      { name: "Latveria", aliases: [], pts: 30 },
-      { name: "Darkhold", aliases: ["book of the damned"], pts: 30 },
-      { name: "Ten Rings", aliases: ["the ten rings"], pts: 30 },
-      { name: "House of M", aliases: [], pts: 30 },
-      { name: "Days of Future Past", aliases: [], pts: 30 },
+      { name: "Mantis", aliases: [], pts: 30 },
+      { name: "Yondu", aliases: ["yondu udonta"], pts: 30 },
+      { name: "Odin", aliases: ["odin borson"], pts: 30 },
+      { name: "Hela", aliases: ["hela odinsdottir"], pts: 30 },
+      { name: "Valkyrie", aliases: ["brunnhilde"], pts: 30 },
+      { name: "Heimdall", aliases: [], pts: 30 },
+      { name: "Wong", aliases: [], pts: 30 },
+      { name: "America Chavez", aliases: ["miss america"], pts: 30 },
+      { name: "Ms. Marvel", aliases: ["ms marvel", "kamala khan"], pts: 30 },
+      { name: "Captain Marvel", aliases: ["carol danvers"], pts: 30 },
+      { name: "She-Hulk", aliases: ["she hulk", "jennifer walters"], pts: 30 },
+      { name: "Abomination", aliases: ["emil blonsky"], pts: 30 },
+      { name: "Ultron", aliases: [], pts: 30 },
+      { name: "Electro", aliases: ["max dillon"], pts: 30 },
+      { name: "Sandman", aliases: ["flint marko", "william baker"], pts: 30 },
+      { name: "Lizard", aliases: ["curt connors", "the lizard"], pts: 30 },
+      { name: "Rhino", aliases: ["aleksei sytsevich"], pts: 30 },
+      { name: "Mysterio", aliases: ["quentin beck"], pts: 30 },
+      { name: "Vulture", aliases: ["adrian toomes"], pts: 30 },
+      { name: "Jessica Jones", aliases: [], pts: 30 },
+      { name: "Luke Cage", aliases: ["power man"], pts: 30 },
+      { name: "Iron Fist", aliases: ["danny rand"], pts: 30 },
+      { name: "Ghost Rider", aliases: ["johnny blaze", "robbie reyes", "danny ketch"], pts: 30 },
+      { name: "Blade", aliases: ["eric brooks"], pts: 30 },
+      { name: "Iceman", aliases: ["bobby drake"], pts: 30 },
+      { name: "Angel", aliases: ["archangel", "warren worthington"], pts: 30 },
+      { name: "Kitty Pryde", aliases: ["shadowcat", "kate pryde"], pts: 30 },
+      { name: "Jubilee", aliases: ["jubilation lee"], pts: 30 },
+      { name: "Emma Frost", aliases: ["white queen"], pts: 30 },
+      { name: "Sabretooth", aliases: ["victor creed"], pts: 30 },
+      { name: "Apocalypse", aliases: ["en sabah nur"], pts: 30 },
+      { name: "Zemo", aliases: ["helmut zemo", "baron zemo"], pts: 30 },
+      { name: "Yelena Belova", aliases: ["yelena"], pts: 30 },
+      { name: "Red Guardian", aliases: ["alexei shostakov"], pts: 30 },
+      { name: "Taskmaster", aliases: ["antonia dreykov"], pts: 30 },
+      { name: "Okoye", aliases: [], pts: 30 },
+      { name: "Killmonger", aliases: ["erik killmonger", "n'jadaka"], pts: 30 },
+      { name: "M'Baku", aliases: ["mbaku"], pts: 30 },
 
-      // 60 pts - Cosmic / Niche
+      // 60 pts - Cosmic / Niche characters
       { name: "Sentry", aliases: ["robert reynolds", "bob reynolds", "the void"], pts: 60 },
       { name: "Beta Ray Bill", aliases: ["bill"], pts: 60 },
       { name: "Agatha Harkness", aliases: ["agatha"], pts: 60 },
@@ -511,16 +544,40 @@ GAME_HTML = """<!DOCTYPE html>
       { name: "Mephisto", aliases: [], pts: 60 },
       { name: "Toxin", aliases: ["patrick mulligan"], pts: 60 },
       { name: "Shriek", aliases: ["frances barrison"], pts: 60 },
-      { name: "Illuminati", aliases: [], pts: 60 },
-      { name: "Sakaar", aliases: [], pts: 60 },
-      { name: "Cosmic Cube", aliases: ["tesseract"], pts: 60 },
-      { name: "Annihilation", aliases: [], pts: 60 },
-      { name: "Planet Hulk", aliases: [], pts: 60 },
+      { name: "Adam Warlock", aliases: ["warlock"], pts: 60 },
+      { name: "High Evolutionary", aliases: ["herbert wyndham"], pts: 60 },
+      { name: "The Collector", aliases: ["collector", "taneleer tivan"], pts: 60 },
+      { name: "The Grandmaster", aliases: ["grandmaster", "en dwihi gast"], pts: 60 },
+      { name: "Dormammu", aliases: [], pts: 60 },
+      { name: "Sylvie", aliases: [], pts: 60 },
+      { name: "Mobius", aliases: ["mobius m. mobius", "mobius m mobius"], pts: 60 },
+      { name: "Namor", aliases: ["namor mckenzie", "sub-mariner"], pts: 60 },
+      { name: "Bishop", aliases: ["lucas bishop"], pts: 60 },
+      { name: "Forge", aliases: [], pts: 60 },
+      { name: "Havok", aliases: ["alex summers"], pts: 60 },
+      { name: "Polaris", aliases: ["lorna dane"], pts: 60 },
+      { name: "Mister Sinister", aliases: ["sinister", "nathaniel essex"], pts: 60 },
+      { name: "Nimrod", aliases: [], pts: 60 },
+      { name: "Anti-Venom", aliases: ["flash thompson", "agent venom"], pts: 60 },
+      { name: "Spider-Gwen", aliases: ["ghost-spider", "gwen stacy"], pts: 60 },
+      { name: "Spider-Man 2099", aliases: ["miguel o'hara", "miguel ohara"], pts: 60 },
+      { name: "Spider-Ham", aliases: ["peter porker"], pts: 60 },
+      { name: "Peni Parker", aliases: ["sp//dr"], pts: 60 },
+      { name: "Spider-Punk", aliases: ["hobart brown", "hobie brown"], pts: 60 },
+      { name: "Korg", aliases: [], pts: 60 },
+      { name: "Miek", aliases: [], pts: 60 },
+      { name: "Surtur", aliases: [], pts: 60 },
+      { name: "Ronan", aliases: ["ronan the accuser"], pts: 60 },
+      { name: "Monica Rambeau", aliases: ["photon", "spectrum"], pts: 60 },
+      { name: "MODOK", aliases: ["m.o.d.o.k.", "darren cross"], pts: 60 },
+      { name: "Wiccan", aliases: ["billy kaplan"], pts: 60 },
+      { name: "Speed", aliases: ["tommy shepherd"], pts: 60 },
+      { name: "Hulkling", aliases: ["teddy altman"], pts: 60 },
 
-      // 85 pts - Omega / Ultra Niche
+      // 85 pts - Omega / Ultra Niche characters
       { name: "Molecule Man", aliases: ["owen reece"], pts: 85 },
       { name: "Blue Marvel", aliases: ["adam brashear"], pts: 85 },
-      { name: "Living Tribunal", aliases: ["the living tribunal"], pts: 85 },
+      { name: "The Living Tribunal", aliases: ["living tribunal"], pts: 85 },
       { name: "Eternity", aliases: [], pts: 85 },
       { name: "He Who Remains", aliases: [], pts: 85 },
       { name: "Arishem", aliases: ["arishem the judge"], pts: 85 },
@@ -533,15 +590,34 @@ GAME_HTML = """<!DOCTYPE html>
       { name: "Kraven", aliases: ["kraven the hunter", "sergei kravinov"], pts: 85 },
       { name: "Klaw", aliases: ["ulysses klaue"], pts: 85 },
       { name: "Gorr", aliases: ["gorr the god butcher"], pts: 85 },
-      { name: "Alpha Flight", aliases: [], pts: 85 },
-      { name: "Excalibur", aliases: [], pts: 85 },
-      { name: "Negative Zone", aliases: [], pts: 85 },
-      { name: "All-Black", aliases: ["all black", "all-black the necrosword", "necrosword"], pts: 85 },
-      { name: "Ebony Blade", aliases: [], pts: 85 },
-      { name: "King in Black", aliases: [], pts: 85 },
-      { name: "War of Kings", aliases: [], pts: 85 },
+      { name: "Ikaris", aliases: [], pts: 85 },
+      { name: "Thena", aliases: [], pts: 85 },
+      { name: "Gilgamesh", aliases: [], pts: 85 },
+      { name: "Kingo", aliases: [], pts: 85 },
+      { name: "Druig", aliases: [], pts: 85 },
+      { name: "Makkari", aliases: [], pts: 85 },
+      { name: "Clea", aliases: ["clea strange"], pts: 85 },
+      { name: "Hercules", aliases: [], pts: 85 },
+      { name: "Ares", aliases: [], pts: 85 },
+      { name: "Zeus", aliases: [], pts: 85 },
+      { name: "Kid Omega", aliases: ["quentin quire"], pts: 85 },
+      { name: "Mirage", aliases: ["dani moonstar", "danielle moonstar"], pts: 85 },
+      { name: "Sunspot", aliases: ["roberto da costa"], pts: 85 },
+      { name: "Cannonball", aliases: ["sam guthrie"], pts: 85 },
+      { name: "Wolfsbane", aliases: ["rahne sinclair"], pts: 85 },
+      { name: "Warlock", aliases: ["doug ramsey", "cypher"], pts: 85 },
+      { name: "Nico Minoru", aliases: ["sister grimm"], pts: 85 },
+      { name: "Elektra", aliases: ["elektra nachios"], pts: 85 },
+      { name: "Bullseye", aliases: ["benjamin poindexter"], pts: 85 },
+      { name: "U.S. Agent", aliases: ["us agent", "john walker"], pts: 85 },
+      { name: "The Leader", aliases: ["leader", "samuel sterns"], pts: 85 },
+      { name: "Red Hulk", aliases: ["thunderbolt ross", "ross"], pts: 85 },
+      { name: "Sleeper", aliases: [], pts: 85 },
+      { name: "Hybrid", aliases: [], pts: 85 },
+      { name: "Hobgoblin", aliases: ["roderick kingsley"], pts: 85 },
+      { name: "Prowler", aliases: ["aaron davis", "hobart brown"], pts: 85 },
 
-      // 100 pts - ONE ABOVE ALL
+      // 100 pts - ONE ABOVE ALL (deepest / rarest picks)
       { name: "ForgetMeNot", aliases: ["forget me not", "xabi"], pts: 100 },
       { name: "Doop", aliases: [], pts: 100 },
       { name: "The One Above All", aliases: ["one above all", "toaa"], pts: 100 },
@@ -556,87 +632,26 @@ GAME_HTML = """<!DOCTYPE html>
       { name: "Vermin", aliases: ["edward whelan"], pts: 100 },
       { name: "Beak", aliases: ["barnell bohusk"], pts: 100 },
       { name: "Darwin", aliases: ["armando munoz"], pts: 100 },
-      { name: "Nextwave", aliases: ["next wave"], pts: 100 },
-      { name: "Weirdworld", aliases: [], pts: 100 },
-      { name: "Mojoverse", aliases: [], pts: 100 },
-      { name: "Wand of Watoomb", aliases: [], pts: 100 },
-      { name: "Empyre", aliases: [], pts: 100 },
-      { name: "A.X.E. Judgment Day", aliases: ["judgment day", "axe judgment day"], pts: 100 }
-    ];
-
-    // Broad fallback Marvel terms (characters, movies, TV, comics, terms) if a valid entry isn't in the primary table
-    const EXTRA_MARVEL_TERMS = [
-      "zeus", "zeus bolt", "zeus's bolt", "hercules", "ares", "athena", "odin", "frigga",
-      "hela", "valkyrie", "brunnhilde", "heimdall", "sif", "fandral", "hogun", "volstagg",
-      "bucky barnes", "winter soldier", "falcon", "sam wilson", "war machine", "rhodey",
-      "pepper potts", "rescue", "happy hogan", "nick fury", "phil coulson", "hawkeye",
-      "yelena belova", "red guardian", "alexei shostakov", "taskmaster", "ant-man", "scott lang",
-      "hank pym", "hope van dyne", "ghost", "ava starr", "black panther", "t'challa", "tchalla",
-      "shuri", "okoye", "nakia", "mbaku", "m'baku", "killmonger", "erik killmonger",
-      "star-lord", "star lord", "peter quill", "gamora", "nebula", "drax", "rocket raccoon",
-      "rocket", "mantis", "yondu", "adam warlock", "high evolutionary", "collector", "grandmaster",
-      "wong", "ancient one", "mordo", "karl mordo", "america chavez", "clea", "dormammu",
-      "cyclops", "scott summers", "jean grey", "phoenix", "dark phoenix", "professor x",
-      "charles xavier", "beast", "hank mccoy", "iceman", "bobby drake", "angel", "archangel",
-      "warren worthington", "colossus", "piotr rasputin", "kitty pryde", "shadowcat", "rogue",
-      "anna marie", "jubilee", "emma frost", "white queen", "havok", "alex summers",
-      "polaris", "lorna dane", "bishop", "forge", "sabretooth", "victor creed", "mystique",
-      "trask", "bolivar trask", "nimrod", "bastion", "sinister", "mister sinister", "apocalypse",
-      "en sabah nur", "pyro", "stacy x", "sunspot", "cannonball", "mirage", "dani moonstar",
-      "wolfsbane", "rahne sinclair", "warlock", "cypher", "doug ramsey",
-      "kingpin", "wilson fisk", "elektra", "bullseye", "punisher", "frank castle",
-      "jessica jones", "luke cage", "iron fist", "danny rand", "defenders", "elektra nachios",
-      "she-hulk", "jennifer walters", "abomination", "emil blonsky", "leader", "samuel sterns",
-      "red hulk", "ross", "thunderbolt ross", "us agent", "john walker", "zemo", "helmut zemo",
-      "crossbones", "brock rumlow", "vibraxas", "namor", "namora", "attuma",
-      "korg", "miek", "skurge", "executioner", "surter", "fenris",
-      "ultron", "jarvis", "friday", "edith", "f.r.i.d.a.y.", "e.d.i.t.h.",
-      "doc ock", "doctor octopus", "otto octavius", "sandman", "flint marko", "electro",
-      "max dillon", "lizard", "curt connors", "rhino", "aleksei sytsevich", "mysterio",
-      "quentin beck", "vulture", "adrian toomes", "shocker", "herman schultz", "hobgoblin",
-      "kingpin", "prowler", "aaron davis", "spider-gwen", "ghost-spider", "gwen stacy",
-      "spider-ham", "peter porker", "spider-man 2099", "miguel o'hara", "miguel ohara",
-      "peni parker", "sp//dr", "spider-punk", "hobart brown", "hobie brown",
-      "anti-venom", "flash thompson", "agent venom", "sleeper", "hybrid", "phalanx",
-      "eternals", "ikaris", "thena", "gilgamesh", "kingo", "sprite", "druig", "makari", "ajax",
-      "ms. marvel", "kamala khan", "photon", "monica rambeau", "spectrum", "captain marvel",
-      "carol danvers", "mar-vell", "yon-rogg", "ronan", "ronan the accuser", "korath",
-      "nova corps", "xandar", "kree", "skrull", "talos", "veranke", "super-skrull", "kl'rt",
-      "modok", "m.o.d.o.k.", "darren cross", "yellowjacket", "kang", "immortus", "rama-tut",
-      "iron lad", "miss minutes", "sylvie", "mobius", "hunter b-15", "ravonna renslayer",
-      "blade", "eric brooks", "whistler", "deacon frost", "ghost rider", "johnny blaze",
-      "robbie reyes", "danny ketch", "zarathos", "hellfire club", "sebastian shaw", "azazel",
-      "kid omega", "quentin quire", "stepford cuckoos", "armor", "hisako ichiki", "boom-boom",
-      "x-force", "new mutants", "runaways", "nico minoru", "karolina dean", "young avengers",
-      "wiccan", "billy kaplan", "speed", "tommy shepherd", "stature", "cassie lang",
-      "patriot", "eli bradley", "hulkling", "teddy altman",
-      "infinity stone", "space stone", "mind stone", "reality stone", "power stone", "time stone",
-      "soul stone", "aether", "orb", "eye of agamotto", "cloak of levitation", "sling ring",
-      "arc reactor", "extremis", "super soldier serum", "heart-shaped herb", "vibranium",
-      "adamantium", "uru", "carbonadium", "m'kraan crystal", "mkraan crystal",
-      "genosha", "madripoor", "kamar-taj", "ta lo", "titan", "vormir", "hala", "svartalfheim",
-      "jotunheim", "muspelheim", "niflheim", "alfheim", "vanaheim", "nidavellir",
-      "avengers tower", "baxter building", "xavier's school", "x-mansion", "sanctum sanctorum",
-      "age of ultron", "infinity war", "endgame", "no way home", "multiverse of madness",
-      "quantumania", "the marvels", "deadpool & wolverine", "deadpool and wolverine",
-      "world war hulk", "civil war ii", "secret invasion", "dark reign", "siege",
-      "avengers vs x-men", "avx", "house of x", "powers of x", "inferno", "fall of x",
-      "spider-verse", "spider-geddon", "maximum carnage", "kraven's last hunt", "kravens last hunt",
-      "demon in a bottle", "extremis", "god butcher", "sinister six", "masters of evil",
-      "hood", "parker robbins", "king in black", "symbiote", "klyntar", "celestial", "celestials"
+      { name: "Armor", aliases: ["hisako ichiki"], pts: 100 },
+      { name: "Boom-Boom", aliases: ["boom boom", "tabitha smith"], pts: 100 },
+      { name: "Stature", aliases: ["cassie lang"], pts: 100 },
+      { name: "Patriot", aliases: ["eli bradley"], pts: 100 },
+      { name: "Karolina Dean", aliases: [], pts: 100 },
+      { name: "The Hood", aliases: ["hood", "parker robbins"], pts: 100 },
+      { name: "Klyntar", aliases: [], pts: 100 }
     ];
 
     const QUESTION_PROMPTS = [
-      { cat: "MCU & Film Universe", q: "Name a character, team, artifact, or place from Marvel movies & series:" },
-      { cat: "Marvel Comics Lore", q: "Name a character, mutant, or entity from Marvel comics:" },
-      { cat: "Sony Spider-Man & Symbiotes", q: "Name a character, symbiote, or villain tied to Spider-Man / Sonyverse:" },
-      { cat: "Fox X-Men & Mutants", q: "Name a mutant, ally, or villain from the X-Men universe:" },
-      { cat: "Cosmic & Multiverse", q: "Name a cosmic being, alien race, realm, or multiverse figure:" },
-      { cat: "Villains & Anti-Heroes", q: "Name a villain or anti-hero from the Marvel universe:" },
-      { cat: "Weapons, Tech & Relics", q: "Name a weapon, armor, material, or artifact from Marvel:" },
-      { cat: "Teams & Organizations", q: "Name a team, faction, or organization in Marvel:" },
-      { cat: "Locations & Dimensions", q: "Name a planet, realm, city, or base from Marvel:" },
-      { cat: "Events & Storylines", q: "Name a Marvel comic storyline, event, or movie era:" }
+      { cat: "Marvel Characters", q: "Name a Marvel character (rarer = higher tier & bigger Iron Man boost):" },
+      { cat: "MCU & Film Characters", q: "Name a character from MCU movies or series:" },
+      { cat: "Comics & Deep Cuts", q: "Name a character from Marvel comics:" },
+      { cat: "Mutants & X-Universe", q: "Name a mutant or character from the X-Men universe:" },
+      { cat: "Sonyverse & Symbiotes", q: "Name a Spider-Man, Venom, or symbiote character:" },
+      { cat: "Cosmic & Mythic", q: "Name a cosmic being, god, or mythic character in Marvel:" },
+      { cat: "Villains & Anti-Heroes", q: "Name a Marvel villain or anti-hero:" },
+      { cat: "Heroes & Allies", q: "Name a Marvel hero or ally:" },
+      { cat: "Multiverse & Variants", q: "Name a character or variant across the Marvel multiverse:" },
+      { cat: "Street & Team Roster", q: "Name any character tied to Marvel teams or street-level lore:" }
     ];
 
     const TOTAL_QUESTIONS = 10;
@@ -707,7 +722,7 @@ GAME_HTML = """<!DOCTYPE html>
     const ironCanvas = document.getElementById("ironCanvas");
     const ironCtx = ironCanvas.getContext("2d");
 
-    // Flight & camera zoom state
+    // Strong zoom & altitude response per answer
     let altitude = 0.08;
     let altVel = 0;
     let flameBoost = 0.25;
@@ -717,43 +732,43 @@ GAME_HTML = """<!DOCTYPE html>
 
     function triggerIronFlight(pts, isMiss) {
       if (isMiss) {
-        altVel = -0.5;
+        altVel = -0.55;
         flameBoost = 0.06;
         targetZoom = 1.0;
         lastFlightLabel = "RETRY / DROP";
         return;
       }
       const ratio = pts / 100;
-      altVel = 0.48 + ratio * 1.65;
-      flameBoost = 0.55 + ratio * 1.15;
-      targetZoom = 1.18 + ratio * 0.42;
-      lastFlightLabel = pts === 100 ? "ONE ABOVE ALL BOOST!" : `+${pts} PTS FLIGHT`;
+      altVel = 0.75 + ratio * 2.15;
+      flameBoost = 0.8 + ratio * 1.4;
+      // Big zoom-in directly on Iron Man: ~1.65x for low tier up to ~2.65x for ONE ABOVE ALL
+      targetZoom = 1.65 + ratio * 1.0;
+      lastFlightLabel = pts === 100 ? "ONE ABOVE ALL MAX ZOOM!" : `+${pts} PTS ZOOM FLIGHT`;
     }
 
     function updateAndDrawIronMan(dt, now) {
       const cruiseAlt = 0.14;
-      altVel += (cruiseAlt - altitude) * 2.1 * dt;
-      altVel *= Math.pow(0.18, dt);
+      altVel += (cruiseAlt - altitude) * 2.0 * dt;
+      altVel *= Math.pow(0.2, dt);
       altitude = Math.max(0.0, Math.min(0.95, altitude + altVel * dt));
-      flameBoost = Math.max(0.2, flameBoost - dt * 0.85);
+      flameBoost = Math.max(0.2, flameBoost - dt * 0.75);
 
-      // Ease camera zoom back toward 1.0 after zooming in on Iron Man
-      targetZoom += (1.0 - targetZoom) * 1.35 * dt;
-      cameraZoom += (targetZoom - cameraZoom) * 7.0 * dt;
+      // Hold the big zoom briefly and smoothly ease back out
+      targetZoom += (1.0 - targetZoom) * 0.85 * dt;
+      cameraZoom += (targetZoom - cameraZoom) * 8.5 * dt;
 
       const w = ironCanvas.width;
       const h = ironCanvas.height;
       ironCtx.clearRect(0, 0, w, h);
 
-      const px = 4;
+      const px = 5;
       const spriteW = 11 * px;
       const spriteH = 14 * px;
-      const baseX = Math.round(w * 0.24);
-      const minY = h - 14 - spriteH;
-      const maxY = 10;
+      const baseX = Math.round(w * 0.25);
+      const minY = h - 16 - spriteH;
+      const maxY = 12;
       const drawY = Math.round(minY - altitude * (minY - maxY));
 
-      // Apply camera zoom centered around Iron Man
       const focusX = baseX + spriteW * 0.5;
       const focusY = drawY + spriteH * 0.5;
 
@@ -762,17 +777,17 @@ GAME_HTML = """<!DOCTYPE html>
       ironCtx.scale(cameraZoom, cameraZoom);
       ironCtx.translate(-focusX, -focusY);
 
-      ironCtx.fillStyle = "rgba(148, 163, 184, 0.18)";
-      for (let i = 0; i < 18; i++) {
+      ironCtx.fillStyle = "rgba(148, 163, 184, 0.2)";
+      for (let i = 0; i < 20; i++) {
         const sx = ((i * 97 + now * 0.04) % (w - 20)) + 10;
         const sy = 14 + ((i * 31) % (h - 28));
         ironCtx.fillRect(sx, sy, 2, 2);
       }
 
       ironCtx.fillStyle = "#1e293b";
-      ironCtx.fillRect(-100, h - 14, w + 200, 30);
+      ironCtx.fillRect(-200, h - 16, w + 400, 40);
 
-      const flameLen = Math.round((2 + flameBoost * 5 + Math.sin(now * 0.03) * 1.5) * px);
+      const flameLen = Math.round((2 + flameBoost * 5.5 + Math.sin(now * 0.035) * 1.5) * px);
       ironCtx.fillStyle = "#f97316";
       ironCtx.fillRect(baseX + 3 * px, drawY + 12 * px, 2 * px, flameLen);
       ironCtx.fillRect(baseX + 6 * px, drawY + 12 * px, 2 * px, flameLen);
@@ -795,9 +810,9 @@ GAME_HTML = """<!DOCTYPE html>
       const altPct = Math.round((altitude / 0.95) * 100);
       ironCtx.fillStyle = "#94a3b8";
       ironCtx.font = "bold 12px Inter, sans-serif";
-      ironCtx.fillText(`IRON MAN ALTITUDE: ${altPct}%  |  ZOOM: ${cameraZoom.toFixed(2)}x`, w - 265, 28);
+      ironCtx.fillText(`IRON MAN ALTITUDE: ${altPct}%  |  ZOOM: ${cameraZoom.toFixed(2)}x`, w - 275, 28);
       ironCtx.fillStyle = altPct >= 75 ? "#e879f9" : "#facc15";
-      ironCtx.fillText(`THRUST: ${lastFlightLabel}`, w - 265, 48);
+      ironCtx.fillText(`THRUST: ${lastFlightLabel}`, w - 275, 48);
     }
 
     // SFX
@@ -856,37 +871,19 @@ GAME_HTML = """<!DOCTYPE html>
       return dp[m][n];
     }
 
-    // Build lookup candidates from primary knowledge base
-    const PRIMARY_CANDIDATES = [];
-    for (const entry of MARVEL_KNOWLEDGE) {
-      PRIMARY_CANDIDATES.push({ name: entry.name, pts: entry.pts, term: entry.name, isAlias: false });
+    const CHARACTER_CANDIDATES = [];
+    for (const entry of MARVEL_CHARACTERS_DB) {
+      CHARACTER_CANDIDATES.push({ name: entry.name, pts: entry.pts, term: entry.name, isAlias: false });
       for (const al of (entry.aliases || [])) {
-        PRIMARY_CANDIDATES.push({ name: entry.name, pts: entry.pts, term: al, isAlias: true });
+        CHARACTER_CANDIDATES.push({ name: entry.name, pts: entry.pts, term: al, isAlias: true });
       }
     }
 
-    // Assign a tier to any valid extra Marvel term based on length/obscurity
-    function inferExtraTierPts(term) {
-      const len = term.length;
-      if (len >= 15) return 85;
-      if (len >= 11) return 60;
-      if (len >= 7) return 30;
-      return 15;
-    }
-
-    const EXTRA_CANDIDATES = EXTRA_MARVEL_TERMS.map((t) => ({
-      name: t.replace(/\b\w/g, (ch) => ch.toUpperCase()),
-      pts: inferExtraTierPts(t),
-      term: t,
-      isAlias: false
-    }));
-
-    function evaluateMarvelAnswer(userRaw) {
+    function evaluateCharacterAnswer(userRaw) {
       const uNorm = normalizeText(userRaw);
       if (!uNorm) return null;
 
-      // 1. Exact match in primary Marvel knowledge
-      for (const c of PRIMARY_CANDIDATES) {
+      for (const c of CHARACTER_CANDIDATES) {
         if (uNorm === normalizeText(c.term)) {
           return {
             name: c.name,
@@ -897,56 +894,23 @@ GAME_HTML = """<!DOCTYPE html>
         }
       }
 
-      // 2. Exact match in extra Marvel knowledge
-      for (const c of EXTRA_CANDIDATES) {
-        if (uNorm === normalizeText(c.term)) {
-          return {
-            name: c.name,
-            pts: c.pts,
-            label: TIER_META[c.pts],
-            wasTypo: userRaw.trim().toLowerCase() !== c.term.toLowerCase()
-          };
-        }
-      }
-
-      // 3. Typo tolerance on primary Marvel knowledge
-      let bestPrimary = null;
+      let best = null;
       let bestDist = Infinity;
-      for (const c of PRIMARY_CANDIDATES) {
+      for (const c of CHARACTER_CANDIDATES) {
         const cNorm = normalizeText(c.term);
         const dist = levenshtein(uNorm, cNorm);
         const maxTol = cNorm.length >= 7 ? 2 : (cNorm.length >= 4 ? 1 : 0);
         if (dist > 0 && dist <= maxTol && dist < bestDist) {
           bestDist = dist;
-          bestPrimary = c;
+          best = c;
         }
-      }
-      if (bestPrimary) {
-        return {
-          name: bestPrimary.name,
-          pts: bestPrimary.pts,
-          label: TIER_META[bestPrimary.pts],
-          wasTypo: true
-        };
       }
 
-      // 4. Typo tolerance on extra Marvel knowledge
-      let bestExtra = null;
-      let bestExtraDist = Infinity;
-      for (const c of EXTRA_CANDIDATES) {
-        const cNorm = normalizeText(c.term);
-        const dist = levenshtein(uNorm, cNorm);
-        const maxTol = cNorm.length >= 7 ? 2 : (cNorm.length >= 4 ? 1 : 0);
-        if (dist > 0 && dist <= maxTol && dist < bestExtraDist) {
-          bestExtraDist = dist;
-          bestExtra = c;
-        }
-      }
-      if (bestExtra) {
+      if (best) {
         return {
-          name: bestExtra.name,
-          pts: bestExtra.pts,
-          label: TIER_META[bestExtra.pts],
+          name: best.name,
+          pts: best.pts,
+          label: TIER_META[best.pts],
           wasTypo: true
         };
       }
@@ -1050,7 +1014,7 @@ GAME_HTML = """<!DOCTYPE html>
       lastFlightLabel = "READY";
       updateUsedBar();
       highlightTier(-1);
-      document.getElementById("feedbackBox").textContent = `Daily set (${dateStr}) loaded. Type your answer and press Enter.`;
+      document.getElementById("feedbackBox").textContent = `Daily set (${dateStr}) loaded. Type a Marvel character and press Enter.`;
       showView("game");
       loadQuestion();
     }
@@ -1103,13 +1067,13 @@ GAME_HTML = """<!DOCTYPE html>
         return;
       }
 
-      const res = evaluateMarvelAnswer(raw);
+      const res = evaluateCharacterAnswer(raw);
       if (res) {
         const canonicalKey = normalizeText(res.name);
         if (usedSet.has(canonicalKey)) {
           playMissSfx();
           triggerIronFlight(0, true);
-          fb.innerHTML = `<span class="warn">"${res.name}" was already used this round.</span> Try another answer.`;
+          fb.innerHTML = `<span class="warn">"${res.name}" was already used this round.</span> Try another character.`;
           document.getElementById("ansInput").value = "";
           document.getElementById("ansInput").focus();
           return;
@@ -1141,7 +1105,6 @@ GAME_HTML = """<!DOCTYPE html>
           pts
         });
       } else {
-        // Stay on the same question so user can try again
         playMissSfx();
         triggerIronFlight(0, true);
         fb.innerHTML = `<span class="bad">Wrong answer, try again!</span>`;
