@@ -26,7 +26,7 @@ GAME_HTML = """<!DOCTYPE html>
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 20px 14px;
+      padding: 16px 12px;
     }
     .app {
       width: 100%;
@@ -34,40 +34,25 @@ GAME_HTML = """<!DOCTYPE html>
       background: rgba(13, 21, 38, 0.95);
       border: 1px solid rgba(248, 113, 113, 0.25);
       border-radius: 22px;
-      padding: 24px;
+      padding: 20px;
       box-shadow: 0 25px 65px rgba(0, 0, 0, 0.65);
     }
     .top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 10px;
       margin-bottom: 14px;
-      padding-bottom: 14px;
+      padding-bottom: 12px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.16);
     }
     .brand {
-      font-size: 1.75rem;
+      font-size: 1.65rem;
       font-weight: 900;
       letter-spacing: 0.14em;
       color: #ef4444;
     }
     .brand span { color: #facc15; }
-    .hud {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .badge {
-      background: #080e1a;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
     .icon-btn {
       background: #080e1a;
       color: #e2e8f0;
@@ -80,48 +65,21 @@ GAME_HTML = """<!DOCTYPE html>
     }
     .icon-btn:hover { border-color: #facc15; }
 
+    /* Lobby */
     .lobby-box {
       background: rgba(8, 14, 26, 0.88);
       border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 18px;
-      padding: 26px 22px;
+      padding: 28px 22px;
       text-align: center;
     }
-    .lobby-box h1 {
-      font-size: 1.75rem;
-      margin-bottom: 8px;
-    }
+    .lobby-box h1 { font-size: 1.75rem; margin-bottom: 8px; }
     .lobby-sub {
       color: #cbd5e1;
       font-size: 0.94rem;
-      max-width: 620px;
+      max-width: 560px;
       margin: 0 auto 20px;
       line-height: 1.5;
-    }
-    .lobby-rules {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 20px;
-      text-align: left;
-    }
-    @media (max-width: 640px) {
-      .lobby-rules { grid-template-columns: 1fr; }
-    }
-    .rule-card {
-      background: #050912;
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      line-height: 1.4;
-    }
-    .rule-card strong {
-      display: block;
-      color: #facc15;
-      margin-bottom: 4px;
-      font-size: 0.9rem;
     }
     .locked-note {
       color: #fbbf24;
@@ -130,98 +88,56 @@ GAME_HTML = """<!DOCTYPE html>
       font-size: 0.9rem;
     }
 
-    .timer-bar-wrap {
-      width: 100%;
-      height: 8px;
-      background: #080e1a;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 14px;
+    /* Clean Half-Screen Game Layout */
+    .game-arena {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 76vh;
     }
-    .timer-bar {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #ef4444, #f59e0b, #facc15);
-      transition: width 0.12s linear;
-    }
-    .tiers-strip {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    @media (max-width: 620px) {
-      .tiers-strip { grid-template-columns: repeat(3, 1fr); }
-    }
-    .tier-chip {
-      background: #080e1a;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 10px;
-      padding: 7px 6px;
-      text-align: center;
-      font-size: 0.72rem;
-      line-height: 1.25;
-      color: #94a3b8;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    .tier-chip strong {
-      display: block;
-      font-size: 0.88rem;
-      color: #f8fafc;
-    }
-    .tier-chip.active {
-      border-color: #facc15;
-      background: rgba(250, 204, 21, 0.15);
-      color: #fef08a;
-      transform: translateY(-2px);
-    }
-    .tier-chip.oaa.active {
-      border-color: #e879f9;
-      background: rgba(232, 121, 249, 0.22);
-      color: #fae8ff;
-      box-shadow: 0 0 18px rgba(232, 121, 249, 0.35);
-    }
-
-    .flight-stage {
+    .flight-half {
+      flex: 1;
+      min-height: 36vh;
       background: #050912;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 16px;
-      padding: 8px;
-      margin-bottom: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
     }
     #ironCanvas {
       width: 100%;
-      height: 185px;
+      height: 100%;
+      min-height: 240px;
       display: block;
-      border-radius: 10px;
     }
-
-    .q-card {
-      background: rgba(8, 14, 26, 0.9);
+    .question-half {
+      background: rgba(8, 14, 26, 0.92);
       border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
     }
-    .q-meta {
-      font-size: 0.78rem;
+    .q-counter {
+      font-size: 0.85rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #f87171;
+      letter-spacing: 0.1em;
+      color: #facc15;
       font-weight: 800;
-      margin-bottom: 8px;
     }
     .q-text {
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       font-weight: 800;
       line-height: 1.35;
-      margin-bottom: 14px;
     }
     .input-group {
       display: flex;
       gap: 10px;
+      margin-top: 4px;
     }
-    @media (max-width: 560px) {
+    @media (max-width: 540px) {
       .input-group { flex-direction: column; }
     }
     input {
@@ -230,7 +146,7 @@ GAME_HTML = """<!DOCTYPE html>
       color: #f8fafc;
       border: 1px solid rgba(148, 163, 184, 0.35);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 13px 15px;
       font-size: 1rem;
       outline: none;
     }
@@ -241,9 +157,9 @@ GAME_HTML = """<!DOCTYPE html>
     .btn {
       border: none;
       border-radius: 12px;
-      padding: 12px 18px;
+      padding: 13px 20px;
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       cursor: pointer;
     }
     .btn.gold {
@@ -255,47 +171,19 @@ GAME_HTML = """<!DOCTYPE html>
       opacity: 0.45;
       cursor: not-allowed;
     }
-    .btn.ghost {
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-    }
-    .btn.ghost:hover { background: #334155; }
-
-    .feedback {
-      min-height: 50px;
-      background: rgba(8, 14, 26, 0.75);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 0.92rem;
-      line-height: 1.45;
-      margin-bottom: 10px;
-    }
-    .used-bar {
-      font-size: 0.8rem;
-      color: #94a3b8;
-      padding: 0 4px;
-    }
-    .used-bar strong { color: #e2e8f0; }
-
-    .ok { color: #4ade80; font-weight: 800; }
-    .oaa-txt { color: #e879f9; font-weight: 900; }
-    .warn { color: #fbbf24; font-weight: 700; }
-    .bad { color: #f87171; font-weight: 700; }
-    .fix-tag {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 2px 8px;
-      border-radius: 8px;
-      background: rgba(250, 204, 21, 0.16);
-      color: #fde047;
-      font-size: 0.82rem;
+    .status-line {
+      min-height: 22px;
+      font-size: 0.9rem;
       font-weight: 700;
     }
+    .ok { color: #4ade80; }
+    .oaa-txt { color: #e879f9; font-weight: 900; }
+    .bad { color: #f87171; }
+    .warn { color: #fbbf24; }
 
+    /* End Summary */
     .summary-box {
-      padding: 8px 4px;
+      padding: 10px 4px;
     }
     .summary-head {
       text-align: center;
@@ -307,10 +195,8 @@ GAME_HTML = """<!DOCTYPE html>
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 300px;
+      max-height: 320px;
       overflow-y: auto;
-      margin-bottom: 18px;
-      padding-right: 4px;
     }
     .hist-item {
       background: #080e1a;
@@ -321,7 +207,7 @@ GAME_HTML = """<!DOCTYPE html>
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
     }
     .hist-q { color: #94a3b8; font-size: 0.78rem; }
     .hidden { display: none !important; }
@@ -331,83 +217,45 @@ GAME_HTML = """<!DOCTYPE html>
   <div class="app">
     <div class="top">
       <div class="brand">MARV<span>ELLION</span></div>
-      <div class="hud">
-        <div class="badge" id="hudDaily">Daily: ---</div>
-        <div class="badge" id="hudQ">Question: 0 / 10</div>
-        <div class="badge" id="hudTime">Time: 20.0s</div>
-        <div class="badge" id="hudScore">Points: 0</div>
+      <div style="display:flex;gap:8px;align-items:center;">
         <button id="btnLobby" class="icon-btn" type="button">Lobby</button>
         <button id="btnSound" class="icon-btn" type="button">SFX: ON</button>
       </div>
     </div>
 
+    <!-- LOBBY -->
     <div id="lobbyView" class="lobby-box">
-      <h1>Welcome to MAVELLION</h1>
+      <h1>MAVELLION</h1>
       <p class="lobby-sub">
-        Massive Marvel character roster across MCU, Sonyverse, Fox X-Men, and comics.
-        Rarer answers launch Iron Man higher with a big camera zoom-in.
+        10 questions, 20 seconds each. Rarer Marvel answers blast Iron Man higher with a big zoom-in.
       </p>
-
-      <div class="lobby-rules">
-        <div class="rule-card">
-          <strong>Once Per Day • 10 Qs</strong>
-          Each daily lineup can only be played once. Come back tomorrow for a fresh set.
-        </div>
-        <div class="rule-card">
-          <strong>6 Rarity Tiers</strong>
-          10 • 15 • 30 • 60 • 85 • <strong>100 pts ONE ABOVE ALL</strong>. No repeats per round.
-        </div>
-        <div class="rule-card">
-          <strong>Retry on Wrong Answer</strong>
-          Wrong entries don't waste the question — you get "Wrong answer, try again!" while time runs.
-        </div>
-      </div>
-
-      <button id="btnStartRound" class="btn gold" type="button" style="padding:14px 28px;font-size:1rem;">
-        Start Today's Round
-      </button>
+      <button id="btnStartRound" class="btn gold" type="button">Start Round</button>
       <div id="lobbyLockedMsg" class="locked-note hidden"></div>
     </div>
 
-    <div id="gameView" class="hidden">
-      <div class="timer-bar-wrap">
-        <div id="timerBar" class="timer-bar"></div>
+    <!-- GAME: HALF IRON MAN, HALF QUESTION & INPUT -->
+    <div id="gameView" class="game-arena hidden">
+      <div class="flight-half">
+        <canvas id="ironCanvas" width="780" height="320"></canvas>
       </div>
 
-      <div class="tiers-strip" id="tiersStrip">
-        <div class="tier-chip" data-pts="10"><strong>10 pts</strong>Civilian</div>
-        <div class="tier-chip" data-pts="15"><strong>15 pts</strong>Street Hero</div>
-        <div class="tier-chip" data-pts="30"><strong>30 pts</strong>Avenger</div>
-        <div class="tier-chip" data-pts="60"><strong>60 pts</strong>Cosmic</div>
-        <div class="tier-chip" data-pts="85"><strong>85 pts</strong>Omega</div>
-        <div class="tier-chip oaa" data-pts="100"><strong>100 pts</strong>ONE ABOVE ALL</div>
-      </div>
-
-      <div class="flight-stage">
-        <canvas id="ironCanvas" width="760" height="185"></canvas>
-      </div>
-
-      <div class="q-card">
-        <div class="q-meta" id="qCategory">Marvel Characters • Question 1 / 10</div>
+      <div class="question-half">
+        <div class="q-counter" id="qCounter">Question 1 / 10 • 20.0s</div>
         <div class="q-text" id="qPrompt">Loading question...</div>
         <div class="input-group">
-          <input id="ansInput" type="text" placeholder="Type a Marvel character..." autocomplete="off" />
+          <input id="ansInput" type="text" placeholder="Type your answer..." autocomplete="off" />
           <button id="btnSubmit" class="btn gold" type="button">Submit</button>
-          <button id="btnSkip" class="btn ghost" type="button">Skip</button>
         </div>
+        <div class="status-line" id="statusLine"></div>
       </div>
-
-      <div class="feedback" id="feedbackBox">Ready. Type a Marvel character and press Enter.</div>
-      <div class="used-bar" id="usedAnswersBar">Used this round: <strong>none yet</strong></div>
     </div>
 
+    <!-- END SUMMARY -->
     <div id="endView" class="summary-box hidden">
       <div class="summary-head">
-        <h2>MAVELLION Daily Run Complete (10 / 10)</h2>
+        <h2>Round Complete (10 / 10)</h2>
         <p id="endStats"></p>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <button id="btnEndLobby" class="btn gold" type="button">Back to Lobby</button>
-        </div>
+        <button id="btnEndLobby" class="btn gold" type="button">Lobby</button>
       </div>
       <div id="historyList" class="history-list"></div>
     </div>
@@ -423,9 +271,7 @@ GAME_HTML = """<!DOCTYPE html>
       100: "ONE ABOVE ALL"
     };
 
-    // Dedicated Marvel Characters database (can be moved to its own GitHub repo and fetched via URL if desired)
     const MARVEL_CHARACTERS_DB = [
-      // 10 pts - Civilian / Mainstream icons
       { name: "Iron Man", aliases: ["tony stark", "ironman"], pts: 10 },
       { name: "Spider-Man", aliases: ["spiderman", "peter parker", "miles morales"], pts: 10 },
       { name: "Captain America", aliases: ["steve rogers", "cap", "sam wilson"], pts: 10 },
@@ -440,7 +286,6 @@ GAME_HTML = """<!DOCTYPE html>
       { name: "Groot", aliases: ["baby groot", "teen groot"], pts: 10 },
       { name: "Venom", aliases: ["eddie brock"], pts: 10 },
 
-      // 15 pts - Street Hero / Widely known
       { name: "Daredevil", aliases: ["matt murdock"], pts: 15 },
       { name: "Moon Knight", aliases: ["marc spector", "steven grant", "jake lockley"], pts: 15 },
       { name: "Doctor Strange", aliases: ["stephen strange", "dr strange"], pts: 15 },
@@ -476,7 +321,6 @@ GAME_HTML = """<!DOCTYPE html>
       { name: "Galactus", aliases: ["galan"], pts: 15 },
       { name: "Silver Surfer", aliases: ["norrin radd", "shalla-bal"], pts: 15 },
 
-      // 30 pts - Avenger / Strong supporting & franchise characters
       { name: "Ironheart", aliases: ["iron heart", "riri williams"], pts: 30 },
       { name: "Maria Hill", aliases: [], pts: 30 },
       { name: "William Stryker", aliases: ["stryker", "colonel stryker"], pts: 30 },
@@ -532,7 +376,6 @@ GAME_HTML = """<!DOCTYPE html>
       { name: "Killmonger", aliases: ["erik killmonger", "n'jadaka"], pts: 30 },
       { name: "M'Baku", aliases: ["mbaku"], pts: 30 },
 
-      // 60 pts - Cosmic / Niche characters
       { name: "Sentry", aliases: ["robert reynolds", "bob reynolds", "the void"], pts: 60 },
       { name: "Beta Ray Bill", aliases: ["bill"], pts: 60 },
       { name: "Agatha Harkness", aliases: ["agatha"], pts: 60 },
@@ -574,7 +417,6 @@ GAME_HTML = """<!DOCTYPE html>
       { name: "Speed", aliases: ["tommy shepherd"], pts: 60 },
       { name: "Hulkling", aliases: ["teddy altman"], pts: 60 },
 
-      // 85 pts - Omega / Ultra Niche characters
       { name: "Molecule Man", aliases: ["owen reece"], pts: 85 },
       { name: "Blue Marvel", aliases: ["adam brashear"], pts: 85 },
       { name: "The Living Tribunal", aliases: ["living tribunal"], pts: 85 },
@@ -617,7 +459,6 @@ GAME_HTML = """<!DOCTYPE html>
       { name: "Hobgoblin", aliases: ["roderick kingsley"], pts: 85 },
       { name: "Prowler", aliases: ["aaron davis", "hobart brown"], pts: 85 },
 
-      // 100 pts - ONE ABOVE ALL (deepest / rarest picks)
       { name: "ForgetMeNot", aliases: ["forget me not", "xabi"], pts: 100 },
       { name: "Doop", aliases: [], pts: 100 },
       { name: "The One Above All", aliases: ["one above all", "toaa"], pts: 100 },
@@ -642,16 +483,16 @@ GAME_HTML = """<!DOCTYPE html>
     ];
 
     const QUESTION_PROMPTS = [
-      { cat: "Marvel Characters", q: "Name a Marvel character (rarer = higher tier & bigger Iron Man boost):" },
-      { cat: "MCU & Film Characters", q: "Name a character from MCU movies or series:" },
-      { cat: "Comics & Deep Cuts", q: "Name a character from Marvel comics:" },
-      { cat: "Mutants & X-Universe", q: "Name a mutant or character from the X-Men universe:" },
+      { cat: "Marvel Characters", q: "Name a Marvel character:" },
+      { cat: "MCU & Film", q: "Name a character from Marvel movies or series:" },
+      { cat: "Comics", q: "Name a character from Marvel comics:" },
+      { cat: "X-Men & Mutants", q: "Name a mutant or character from the X-Men universe:" },
       { cat: "Sonyverse & Symbiotes", q: "Name a Spider-Man, Venom, or symbiote character:" },
-      { cat: "Cosmic & Mythic", q: "Name a cosmic being, god, or mythic character in Marvel:" },
+      { cat: "Cosmic & Mythic", q: "Name a cosmic being, god, or mythic Marvel character:" },
       { cat: "Villains & Anti-Heroes", q: "Name a Marvel villain or anti-hero:" },
       { cat: "Heroes & Allies", q: "Name a Marvel hero or ally:" },
-      { cat: "Multiverse & Variants", q: "Name a character or variant across the Marvel multiverse:" },
-      { cat: "Street & Team Roster", q: "Name any character tied to Marvel teams or street-level lore:" }
+      { cat: "Multiverse", q: "Name a character or variant across the Marvel multiverse:" },
+      { cat: "Street & Teams", q: "Name a character tied to Marvel teams or street-level lore:" }
     ];
 
     const TOTAL_QUESTIONS = 10;
@@ -722,28 +563,23 @@ GAME_HTML = """<!DOCTYPE html>
     const ironCanvas = document.getElementById("ironCanvas");
     const ironCtx = ironCanvas.getContext("2d");
 
-    // Strong zoom & altitude response per answer
     let altitude = 0.08;
     let altVel = 0;
     let flameBoost = 0.25;
     let cameraZoom = 1.0;
     let targetZoom = 1.0;
-    let lastFlightLabel = "STANDBY";
 
     function triggerIronFlight(pts, isMiss) {
       if (isMiss) {
         altVel = -0.55;
         flameBoost = 0.06;
         targetZoom = 1.0;
-        lastFlightLabel = "RETRY / DROP";
         return;
       }
       const ratio = pts / 100;
-      altVel = 0.75 + ratio * 2.15;
-      flameBoost = 0.8 + ratio * 1.4;
-      // Big zoom-in directly on Iron Man: ~1.65x for low tier up to ~2.65x for ONE ABOVE ALL
-      targetZoom = 1.65 + ratio * 1.0;
-      lastFlightLabel = pts === 100 ? "ONE ABOVE ALL MAX ZOOM!" : `+${pts} PTS ZOOM FLIGHT`;
+      altVel = 0.8 + ratio * 2.2;
+      flameBoost = 0.85 + ratio * 1.45;
+      targetZoom = 1.7 + ratio * 1.1;
     }
 
     function updateAndDrawIronMan(dt, now) {
@@ -753,20 +589,19 @@ GAME_HTML = """<!DOCTYPE html>
       altitude = Math.max(0.0, Math.min(0.95, altitude + altVel * dt));
       flameBoost = Math.max(0.2, flameBoost - dt * 0.75);
 
-      // Hold the big zoom briefly and smoothly ease back out
-      targetZoom += (1.0 - targetZoom) * 0.85 * dt;
+      targetZoom += (1.0 - targetZoom) * 0.8 * dt;
       cameraZoom += (targetZoom - cameraZoom) * 8.5 * dt;
 
       const w = ironCanvas.width;
       const h = ironCanvas.height;
       ironCtx.clearRect(0, 0, w, h);
 
-      const px = 5;
+      const px = 7;
       const spriteW = 11 * px;
       const spriteH = 14 * px;
-      const baseX = Math.round(w * 0.25);
-      const minY = h - 16 - spriteH;
-      const maxY = 12;
+      const baseX = Math.round(w * 0.44);
+      const minY = h - 22 - spriteH;
+      const maxY = 18;
       const drawY = Math.round(minY - altitude * (minY - maxY));
 
       const focusX = baseX + spriteW * 0.5;
@@ -778,14 +613,14 @@ GAME_HTML = """<!DOCTYPE html>
       ironCtx.translate(-focusX, -focusY);
 
       ironCtx.fillStyle = "rgba(148, 163, 184, 0.2)";
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 24; i++) {
         const sx = ((i * 97 + now * 0.04) % (w - 20)) + 10;
-        const sy = 14 + ((i * 31) % (h - 28));
+        const sy = 16 + ((i * 37) % (h - 32));
         ironCtx.fillRect(sx, sy, 2, 2);
       }
 
       ironCtx.fillStyle = "#1e293b";
-      ironCtx.fillRect(-200, h - 16, w + 400, 40);
+      ironCtx.fillRect(-300, h - 22, w + 600, 50);
 
       const flameLen = Math.round((2 + flameBoost * 5.5 + Math.sin(now * 0.035) * 1.5) * px);
       ironCtx.fillStyle = "#f97316";
@@ -806,13 +641,6 @@ GAME_HTML = """<!DOCTYPE html>
       }
 
       ironCtx.restore();
-
-      const altPct = Math.round((altitude / 0.95) * 100);
-      ironCtx.fillStyle = "#94a3b8";
-      ironCtx.font = "bold 12px Inter, sans-serif";
-      ironCtx.fillText(`IRON MAN ALTITUDE: ${altPct}%  |  ZOOM: ${cameraZoom.toFixed(2)}x`, w - 275, 28);
-      ironCtx.fillStyle = altPct >= 75 ? "#e879f9" : "#facc15";
-      ironCtx.fillText(`THRUST: ${lastFlightLabel}`, w - 275, 48);
     }
 
     // SFX
@@ -885,12 +713,7 @@ GAME_HTML = """<!DOCTYPE html>
 
       for (const c of CHARACTER_CANDIDATES) {
         if (uNorm === normalizeText(c.term)) {
-          return {
-            name: c.name,
-            pts: c.pts,
-            label: TIER_META[c.pts],
-            wasTypo: c.isAlias || (userRaw.trim().toLowerCase() !== c.term.toLowerCase())
-          };
+          return { name: c.name, pts: c.pts, label: TIER_META[c.pts] };
         }
       }
 
@@ -907,21 +730,9 @@ GAME_HTML = """<!DOCTYPE html>
       }
 
       if (best) {
-        return {
-          name: best.name,
-          pts: best.pts,
-          label: TIER_META[best.pts],
-          wasTypo: true
-        };
+        return { name: best.name, pts: best.pts, label: TIER_META[best.pts] };
       }
-
       return null;
-    }
-
-    function highlightTier(pts) {
-      document.querySelectorAll(".tier-chip").forEach((chip) => {
-        chip.classList.toggle("active", Number(chip.dataset.pts) === pts);
-      });
     }
 
     let deck = [];
@@ -943,7 +754,6 @@ GAME_HTML = """<!DOCTYPE html>
 
     function refreshLobbyDailyState() {
       const { dateStr } = getTodayInfo();
-      document.getElementById("hudDaily").textContent = `Daily: ${dateStr}`;
       const startBtn = document.getElementById("btnStartRound");
       const msgEl = document.getElementById("lobbyLockedMsg");
 
@@ -951,10 +761,10 @@ GAME_HTML = """<!DOCTYPE html>
         startBtn.disabled = true;
         startBtn.textContent = "Already Played Today";
         msgEl.classList.remove("hidden");
-        msgEl.textContent = `You have already completed today's (${dateStr}) MAVELLION run. Replay is locked until tomorrow.`;
+        msgEl.textContent = `You have already completed today's (${dateStr}) MAVELLION run.`;
       } else {
         startBtn.disabled = false;
-        startBtn.textContent = "Start Today's Round";
+        startBtn.textContent = "Start Round";
         msgEl.classList.add("hidden");
         msgEl.textContent = "";
       }
@@ -966,10 +776,6 @@ GAME_HTML = """<!DOCTYPE html>
       altVel = 0;
       cameraZoom = 1.0;
       targetZoom = 1.0;
-      lastFlightLabel = "STANDBY";
-      document.getElementById("hudQ").textContent = "Question: 0 / 10";
-      document.getElementById("hudTime").textContent = "Time: 20.0s";
-      document.getElementById("hudScore").textContent = "Points: 0";
       refreshLobbyDailyState();
       showView("lobby");
     }
@@ -983,15 +789,6 @@ GAME_HTML = """<!DOCTYPE html>
         [poolCopy[i], poolCopy[j]] = [poolCopy[j], poolCopy[i]];
       }
       return poolCopy.slice(0, TOTAL_QUESTIONS);
-    }
-
-    function updateUsedBar() {
-      const el = document.getElementById("usedAnswersBar");
-      if (usedSet.size === 0) {
-        el.innerHTML = "Used this round: <strong>none yet</strong>";
-      } else {
-        el.innerHTML = `Used this round: <strong>${Array.from(usedSet).join(", ")}</strong>`;
-      }
     }
 
     function startRound() {
@@ -1011,10 +808,7 @@ GAME_HTML = """<!DOCTYPE html>
       altVel = 0;
       cameraZoom = 1.0;
       targetZoom = 1.0;
-      lastFlightLabel = "READY";
-      updateUsedBar();
-      highlightTier(-1);
-      document.getElementById("feedbackBox").textContent = `Daily set (${dateStr}) loaded. Type a Marvel character and press Enter.`;
+      document.getElementById("statusLine").textContent = "";
       showView("game");
       loadQuestion();
     }
@@ -1027,40 +821,35 @@ GAME_HTML = """<!DOCTYPE html>
       const item = deck[qIndex];
       timeLeft = SECONDS_PER_Q;
       locked = false;
-      highlightTier(-1);
-      document.getElementById("hudQ").textContent = `Question: ${qIndex + 1} / ${TOTAL_QUESTIONS}`;
-      document.getElementById("hudScore").textContent = `Points: ${score}`;
-      document.getElementById("qCategory").textContent = `${item.cat} • Question ${qIndex + 1} / ${TOTAL_QUESTIONS}`;
+      document.getElementById("qCounter").textContent = `Question ${qIndex + 1} / ${TOTAL_QUESTIONS} • ${timeLeft.toFixed(1)}s`;
       document.getElementById("qPrompt").textContent = item.q;
       const inp = document.getElementById("ansInput");
       inp.value = "";
       inp.focus();
-      document.getElementById("timerBar").style.width = "100%";
     }
 
     function advanceQuestion(record) {
       history.push(record);
       locked = true;
       qIndex++;
-      setTimeout(loadQuestion, 1250);
+      setTimeout(loadQuestion, 1100);
     }
 
-    function submitAnswer(isTimeout = false, isSkip = false) {
+    function submitAnswer(isTimeout = false) {
       if (locked || qIndex >= TOTAL_QUESTIONS) return;
 
       const item = deck[qIndex];
       const raw = document.getElementById("ansInput").value;
-      const fb = document.getElementById("feedbackBox");
+      const statusEl = document.getElementById("statusLine");
 
-      if (isTimeout || isSkip) {
+      if (isTimeout) {
         playMissSfx();
         triggerIronFlight(0, true);
-        const reason = isTimeout ? "Time's up (20s)." : "Skipped question.";
-        fb.innerHTML = `<span class="bad">${reason}</span> +0 pts.`;
+        statusEl.innerHTML = `<span class="bad">Time's up</span>`;
         advanceQuestion({
           qNum: qIndex + 1,
           cat: item.cat,
-          label: isTimeout ? "Timed Out" : "Skipped",
+          label: "Timed Out",
           answer: "—",
           pts: 0
         });
@@ -1069,34 +858,27 @@ GAME_HTML = """<!DOCTYPE html>
 
       const res = evaluateCharacterAnswer(raw);
       if (res) {
-        const canonicalKey = normalizeText(res.name);
-        if (usedSet.has(canonicalKey)) {
+        const key = normalizeText(res.name);
+        if (usedSet.has(key)) {
           playMissSfx();
           triggerIronFlight(0, true);
-          fb.innerHTML = `<span class="warn">"${res.name}" was already used this round.</span> Try another character.`;
-          document.getElementById("ansInput").value = "";
-          document.getElementById("ansInput").focus();
+          statusEl.innerHTML = `<span class="warn">Already used this round, try again</span>`;
+          const inp = document.getElementById("ansInput");
+          inp.select();
+          inp.focus();
           return;
         }
 
-        usedSet.add(canonicalKey);
-        updateUsedBar();
-
+        usedSet.add(key);
         const pts = res.pts;
         score += pts;
         hits++;
         if (pts === 100) oaaHits++;
-        highlightTier(pts);
         playHitSfx(pts);
         triggerIronFlight(pts, false);
-        document.getElementById("hudScore").textContent = `Points: ${score}`;
 
-        const badgeClass = pts === 100 ? "oaa-txt" : "ok";
-        const fixHtml = res.wasTypo
-          ? `<span class="fix-tag">Matched as: ${res.name}</span>`
-          : "";
-
-        fb.innerHTML = `<span class="${badgeClass}">+${pts} pts (${res.label})</span> — <strong>${res.name}</strong> ${fixHtml}`;
+        const cls = pts === 100 ? "oaa-txt" : "ok";
+        statusEl.innerHTML = `<span class="${cls}">+${pts} pts (${res.label}) — ${res.name}</span>`;
         advanceQuestion({
           qNum: qIndex + 1,
           cat: item.cat,
@@ -1107,7 +889,7 @@ GAME_HTML = """<!DOCTYPE html>
       } else {
         playMissSfx();
         triggerIronFlight(0, true);
-        fb.innerHTML = `<span class="bad">Wrong answer, try again!</span>`;
+        statusEl.innerHTML = `<span class="bad">Wrong answer, try again!</span>`;
         const inp = document.getElementById("ansInput");
         inp.select();
         inp.focus();
@@ -1117,11 +899,11 @@ GAME_HTML = """<!DOCTYPE html>
     function finishRound() {
       locked = true;
       const { dateStr } = getTodayInfo();
-      const summaryText = `Valid Answers: ${hits} / ${TOTAL_QUESTIONS} • ONE ABOVE ALL (100 pts): ${oaaHits}× • Total Score: ${score} pts.`;
       savePlayedToday(dateStr, { hits, oaaHits, score, history });
 
       showView("end");
-      document.getElementById("endStats").textContent = summaryText;
+      document.getElementById("endStats").textContent =
+        `Valid: ${hits} / ${TOTAL_QUESTIONS} • ONE ABOVE ALL: ${oaaHits}× • Total: ${score} pts`;
 
       const list = document.getElementById("historyList");
       list.innerHTML = "";
@@ -1143,10 +925,9 @@ GAME_HTML = """<!DOCTYPE html>
     document.getElementById("btnStartRound").addEventListener("click", startRound);
     document.getElementById("btnLobby").addEventListener("click", openLobby);
     document.getElementById("btnEndLobby").addEventListener("click", openLobby);
-    document.getElementById("btnSubmit").addEventListener("click", () => submitAnswer(false, false));
-    document.getElementById("btnSkip").addEventListener("click", () => submitAnswer(false, true));
+    document.getElementById("btnSubmit").addEventListener("click", () => submitAnswer(false));
     document.getElementById("ansInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") submitAnswer(false, false);
+      if (e.key === "Enter") submitAnswer(false);
     });
     document.getElementById("btnSound").addEventListener("click", () => {
       sfxEnabled = !sfxEnabled;
@@ -1163,10 +944,10 @@ GAME_HTML = """<!DOCTYPE html>
         updateAndDrawIronMan(dt, now);
         if (!locked && qIndex < TOTAL_QUESTIONS) {
           timeLeft = Math.max(0, timeLeft - dt);
-          document.getElementById("hudTime").textContent = `Time: ${timeLeft.toFixed(1)}s`;
-          document.getElementById("timerBar").style.width = `${(timeLeft / SECONDS_PER_Q) * 100}%`;
+          document.getElementById("qCounter").textContent =
+            `Question ${qIndex + 1} / ${TOTAL_QUESTIONS} • ${timeLeft.toFixed(1)}s`;
           if (timeLeft <= 0) {
-            submitAnswer(true, false);
+            submitAnswer(true);
           }
         }
       }
