@@ -53,7 +53,6 @@ def load_marvel_db() -> dict:
     if not DB_PATH.exists():
         return {"tiers": {"10": "Civilian", "15": "Street Hero", "30": "Avenger", "60": "Cosmic", "85": "Omega", "100": "ONE ABOVE ALL"}, "entries": []}
     data = json.loads(DB_PATH.read_text(encoding="utf-8"))
-    # Deduplicate aliases across entries to avoid accidental collisions
     seen_terms = set()
     cleaned_entries = []
     for entry in data.get("entries", []):
@@ -280,36 +279,32 @@ GAME_HTML = """<!DOCTYPE html>
     .question-half {
       background: rgba(8, 14, 26, 0.92); border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 12px;
-      position: relative;
     }
     .q-counter { font-size: 0.86rem; text-transform: uppercase; letter-spacing: 0.1em; color: #facc15; font-weight: 800; }
     .q-text { font-size: 1.25rem; font-weight: 800; line-height: 1.35; }
-    .input-wrap { position: relative; flex: 1; }
     .input-group { display: flex; gap: 10px; margin-top: 4px; }
     @media (max-width: 540px) { .input-group { flex-direction: column; } }
     input {
-      width: 100%; background: #050912; color: #f8fafc;
+      flex: 1; background: #050912; color: #f8fafc;
       border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 12px;
       padding: 13px 15px; font-size: 1rem; outline: none;
     }
     input:focus { border-color: #facc15; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.2); }
-    .suggest-box {
-      position: absolute; left: 0; right: 0; top: calc(100% + 4px);
-      background: #0b1324; border: 1px solid rgba(250, 204, 21, 0.4);
-      border-radius: 12px; overflow: hidden; z-index: 20;
-    }
-    .suggest-item {
-      padding: 9px 14px; font-size: 0.9rem; cursor: pointer;
-      display: flex; justify-content: space-between; color: #e2e8f0;
-    }
-    .suggest-item:hover { background: rgba(250, 204, 21, 0.16); }
-    .suggest-sub { color: #94a3b8; font-size: 0.78rem; }
 
     .btn { border: none; border-radius: 12px; padding: 13px 20px; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
     .btn.gold { background: #eab308; color: #090d16; }
     .btn.gold:hover { background: #ca8a04; }
     .btn.gold:disabled { opacity: 0.45; cursor: not-allowed; }
-    .status-line { min-height: 22px; font-size: 0.92rem; font-weight: 700; }
+    .btn.continue-btn { background: #22c55e; color: #052e16; }
+    .btn.continue-btn:hover { background: #16a34a; }
+
+    .footer-row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap; min-height: 44px;
+    }
+    .status-line { font-size: 0.92rem; font-weight: 700; }
+    .continue-wrap { display: flex; align-items: center; gap: 10px; }
+    .enter-hint { font-size: 0.8rem; color: #94a3b8; font-weight: 700; }
     .ok { color: #4ade80; } .omega-txt { color: #38bdf8; font-weight: 900; } .oaa-txt { color: #e879f9; font-weight: 900; }
     .bad { color: #f87171; } .warn { color: #fbbf24; }
 
@@ -360,7 +355,7 @@ GAME_HTML = """<!DOCTYPE html>
     <div id="lobbyView" class="lobby-box">
       <h1>MAVELLION</h1>
       <p class="lobby-sub">
-        7 daily Marvel questions, 25 seconds each. Server-verified answers, live suggestions, and full Krillion answer breakdown at the end.
+        7 daily Marvel questions, 25 seconds each. Press Enter after an answer to continue.
       </p>
       <button id="btnStartRound" class="btn gold" type="button">Start Round</button>
       <div id="lobbyLockedMsg" class="locked-note hidden"></div>
@@ -376,13 +371,16 @@ GAME_HTML = """<!DOCTYPE html>
         <div class="q-counter" id="qCounter">Question 1 / 7 • 25.0s</div>
         <div class="q-text" id="qPrompt">Loading question...</div>
         <div class="input-group">
-          <div class="input-wrap">
-            <input id="ansInput" type="text" placeholder="Type your answer..." autocomplete="off" />
-            <div id="suggestBox" class="suggest-box hidden"></div>
-          </div>
+          <input id="ansInput" type="text" placeholder="Type your answer..." autocomplete="off" />
           <button id="btnSubmit" class="btn gold" type="button">Submit</button>
         </div>
-        <div class="status-line" id="statusLine"></div>
+        <div class="footer-row">
+          <div class="status-line" id="statusLine"></div>
+          <div id="continueWrap" class="continue-wrap hidden">
+            <span class="enter-hint">Press Enter to continue</span>
+            <button id="btnContinue" class="btn continue-btn" type="button">Continue</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -409,7 +407,7 @@ GAME_HTML = """<!DOCTYPE html>
     const BROAD_QUESTIONS = [
       { id: "q_char", cat: "Marvel Characters", filter: "character", q: "Name any Marvel character (hero, villain, anti-hero, or cosmic being):" },
       { id: "q_mcu", cat: "MCU & Live-Action", filter: "mcu", q: "Name anything tied to the MCU (characters, teams, places, artifacts, events):" },
-      { id: "q_mutant", "cat": "Mutants & X-Lore", filter: "mutant", q: "Name a mutant, X-character, team, or mutant storyline:" },
+      { id: "q_mutant", cat: "Mutants & X-Lore", filter: "mutant", q: "Name a mutant, X-character, team, or mutant storyline:" },
       { id: "q_villain", cat: "Villains & Symbiotes", filter: "villain", q: "Name a Marvel villain, symbiote threat, or dark force:" },
       { id: "q_cosmic", cat: "Cosmic Marvel", filter: "cosmic", q: "Name a cosmic character, entity, planet, realm, or event:" },
       { id: "q_artifact", cat: "Weapons & Realms", filter: "artifact", q: "Name a Marvel weapon, relic, artifact, or iconic location:" },
@@ -430,7 +428,6 @@ GAME_HTML = """<!DOCTYPE html>
     let DB = { tiers: {}, entries: [] };
     let serverDateStr = new Date().toISOString().slice(0, 10);
     let serverPlayedToday = false;
-    let serverSavedRun = null;
 
     function normalizeText(str) {
       return str.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9\\s-]/g, "").trim();
@@ -464,7 +461,6 @@ GAME_HTML = """<!DOCTYPE html>
           const st = await stRes.json();
           serverDateStr = st.date_str || serverDateStr;
           serverPlayedToday = Boolean(st.played);
-          serverSavedRun = st.run || null;
         }
       } catch (e) {}
     }
@@ -596,13 +592,9 @@ GAME_HTML = """<!DOCTYPE html>
         sw.life -= dt * 1.55;
         sw.r += (sw.maxR - sw.r) * dt * 4.5;
         if (sw.life <= 0) { shockwaves.splice(i, 1); continue; }
-        ironCtx.save();
-        ironCtx.globalAlpha = Math.max(0, sw.life);
-        ironCtx.strokeStyle = sw.color;
-        ironCtx.lineWidth = sw.width * sw.life;
-        ironCtx.beginPath();
-        ironCtx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-        ironCtx.stroke();
+        ironCtx.save(); ironCtx.globalAlpha = Math.max(0, sw.life);
+        ironCtx.strokeStyle = sw.color; ironCtx.lineWidth = sw.width * sw.life;
+        ironCtx.beginPath(); ironCtx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ironCtx.stroke();
         ironCtx.restore();
       }
 
@@ -611,10 +603,8 @@ GAME_HTML = """<!DOCTYPE html>
         p.life -= dt * p.decay;
         p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt;
         if (p.life <= 0) { particles.splice(i, 1); continue; }
-        ironCtx.save();
-        ironCtx.globalAlpha = Math.max(0, p.life);
-        ironCtx.fillStyle = p.color;
-        ironCtx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        ironCtx.save(); ironCtx.globalAlpha = Math.max(0, p.life);
+        ironCtx.fillStyle = p.color; ironCtx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
         ironCtx.restore();
       }
 
@@ -660,42 +650,14 @@ GAME_HTML = """<!DOCTYPE html>
     }
     function playMissSfx() { playTone(190, 0.2, "sawtooth", 0.06, 95); }
 
-    // Autocomplete (no points shown)
     const ansInput = document.getElementById("ansInput");
-    const suggestBox = document.getElementById("suggestBox");
-    function updateSuggestions() {
-      if (locked || qIndex >= TOTAL_QUESTIONS) { suggestBox.classList.add("hidden"); return; }
-      const qNorm = normalizeText(ansInput.value);
-      if (qNorm.length < 2) { suggestBox.classList.add("hidden"); return; }
-      const filterTag = deck[qIndex].filter;
-      const pool = (DB.entries || []).filter((e) => !filterTag || (e.categories || []).includes(filterTag));
-      const matches = [];
-      for (const e of pool) {
-        const terms = [e.name, ...(e.aliases || [])];
-        const hitTerm = terms.find((t) => normalizeText(t).includes(qNorm));
-        if (hitTerm) matches.push({ name: e.name, via: hitTerm !== e.name ? hitTerm : "" });
-        if (matches.length >= 5) break;
-      }
-      if (!matches.length) { suggestBox.classList.add("hidden"); return; }
-      suggestBox.innerHTML = "";
-      for (const m of matches) {
-        const div = document.createElement("div");
-        div.className = "suggest-item";
-        div.innerHTML = `<span>${m.name}</span><span class="suggest-sub">${m.via ? "alias: " + m.via : ""}</span>`;
-        div.addEventListener("mousedown", (ev) => {
-          ev.preventDefault();
-          ansInput.value = m.name;
-          suggestBox.classList.add("hidden");
-          submitAnswer(false);
-        });
-        suggestBox.appendChild(div);
-      }
-      suggestBox.classList.remove("hidden");
-    }
+    const btnSubmit = document.getElementById("btnSubmit");
+    const continueWrap = document.getElementById("continueWrap");
+    const btnContinue = document.getElementById("btnContinue");
 
     let deck = [], qIndex = 0, score = 0, hits = 0, oaaHits = 0;
     let usedSet = new Set(), history = [];
-    let timeLeft = SECONDS_PER_Q, locked = true, lastTick = performance.now();
+    let timeLeft = SECONDS_PER_Q, locked = true, waitingContinue = false, lastTick = performance.now();
 
     function showView(name) {
       document.getElementById("lobbyView").classList.toggle("hidden", name !== "lobby");
@@ -719,7 +681,8 @@ GAME_HTML = """<!DOCTYPE html>
     }
 
     function openLobby() {
-      locked = true; suggestBox.classList.add("hidden");
+      locked = true; waitingContinue = false;
+      continueWrap.classList.add("hidden");
       refreshLobby(); showView("lobby");
     }
 
@@ -740,6 +703,7 @@ GAME_HTML = """<!DOCTYPE html>
       qIndex = 0; score = 0; hits = 0; oaaHits = 0;
       usedSet = new Set(); history = [];
       document.getElementById("statusLine").textContent = "";
+      continueWrap.classList.add("hidden");
       showView("game");
       loadQuestion();
     }
@@ -747,29 +711,46 @@ GAME_HTML = """<!DOCTYPE html>
     function loadQuestion() {
       if (qIndex >= TOTAL_QUESTIONS) { finishRound(); return; }
       const item = deck[qIndex];
-      timeLeft = SECONDS_PER_Q; locked = false;
+      timeLeft = SECONDS_PER_Q;
+      locked = false;
+      waitingContinue = false;
+      ansInput.disabled = false;
+      btnSubmit.disabled = false;
+      continueWrap.classList.add("hidden");
       document.getElementById("qCounter").textContent = `Question ${qIndex + 1} / ${TOTAL_QUESTIONS} • ${timeLeft.toFixed(1)}s`;
       document.getElementById("qPrompt").textContent = item.q;
-      ansInput.value = ""; suggestBox.classList.add("hidden"); ansInput.focus();
+      ansInput.value = "";
+      ansInput.focus();
     }
 
-    function advanceQuestion(record, delayMs = 650) {
+    function enterContinueState(record) {
       history.push(record);
       locked = true;
+      waitingContinue = true;
+      ansInput.disabled = true;
+      btnSubmit.disabled = true;
+      continueWrap.classList.remove("hidden");
+      btnContinue.focus();
+    }
+
+    function continueNextQuestion() {
+      if (!waitingContinue) return;
+      waitingContinue = false;
+      continueWrap.classList.add("hidden");
+      document.getElementById("statusLine").textContent = "";
       qIndex++;
-      setTimeout(loadQuestion, delayMs);
+      loadQuestion();
     }
 
     async function submitAnswer(isTimeout = false) {
-      if (locked || qIndex >= TOTAL_QUESTIONS) return;
-      suggestBox.classList.add("hidden");
+      if (locked || waitingContinue || qIndex >= TOTAL_QUESTIONS) return;
       const item = deck[qIndex];
       const statusEl = document.getElementById("statusLine");
 
       if (isTimeout) {
         playMissSfx(); triggerIronFlight(0, true);
         statusEl.innerHTML = `<span class="bad">Time's up</span>`;
-        advanceQuestion({ qNum: qIndex + 1, cat: item.cat, filter: item.filter, label: "Timed Out", answer: "—", pts: 0 }, 650);
+        enterContinueState({ qNum: qIndex + 1, cat: item.cat, filter: item.filter, label: "Timed Out", answer: "—", pts: 0 });
         return;
       }
 
@@ -804,10 +785,7 @@ GAME_HTML = """<!DOCTYPE html>
 
         const cls = pts === 100 ? "oaa-txt" : (pts === 85 ? "omega-txt" : "ok");
         statusEl.innerHTML = `<span class="${cls}">+${pts} pts (${res.label}) — ${res.name}</span>`;
-        advanceQuestion(
-          { qNum: qIndex + 1, cat: item.cat, filter: item.filter, label: res.label, answer: res.name, pts },
-          pts === 100 ? 1750 : (pts === 85 ? 1300 : 650)
-        );
+        enterContinueState({ qNum: qIndex + 1, cat: item.cat, filter: item.filter, label: res.label, answer: res.name, pts });
       } else {
         locked = false;
         playMissSfx(); triggerIronFlight(0, true);
@@ -874,7 +852,8 @@ GAME_HTML = """<!DOCTYPE html>
     }
 
     async function finishRound() {
-      locked = true;
+      locked = true; waitingContinue = false;
+      continueWrap.classList.add("hidden");
       let record = { hits, oaa_hits: oaaHits, score, history, signature: "" };
       try {
         const res = await fetch("/api/finish", {
@@ -892,8 +871,7 @@ GAME_HTML = """<!DOCTYPE html>
         const data = await res.json();
         if (res.ok || res.status === 409) {
           serverPlayedToday = true;
-          serverSavedRun = data.run || data;
-          record = serverSavedRun;
+          record = data.run || data;
         }
       } catch (e) {}
 
@@ -924,10 +902,15 @@ GAME_HTML = """<!DOCTYPE html>
     document.getElementById("btnStartRound").addEventListener("click", startRound);
     document.getElementById("btnLobby").addEventListener("click", openLobby);
     document.getElementById("btnEndLobby").addEventListener("click", openLobby);
-    document.getElementById("btnSubmit").addEventListener("click", () => submitAnswer(false));
-    ansInput.addEventListener("input", updateSuggestions);
-    ansInput.addEventListener("blur", () => setTimeout(() => suggestBox.classList.add("hidden"), 150));
+    btnSubmit.addEventListener("click", () => submitAnswer(false));
+    btnContinue.addEventListener("click", continueNextQuestion);
     ansInput.addEventListener("keydown", (e) => { if (e.key === "Enter") submitAnswer(false); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && waitingContinue && !document.getElementById("gameView").classList.contains("hidden")) {
+        e.preventDefault();
+        continueNextQuestion();
+      }
+    });
     document.getElementById("btnSound").addEventListener("click", () => {
       sfxEnabled = !sfxEnabled;
       document.getElementById("btnSound").textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF";
@@ -939,7 +922,7 @@ GAME_HTML = """<!DOCTYPE html>
       lastTick = now;
       if (!document.getElementById("gameView").classList.contains("hidden")) {
         updateAndDrawIronMan(dt, now);
-        if (!locked && qIndex < TOTAL_QUESTIONS) {
+        if (!locked && !waitingContinue && qIndex < TOTAL_QUESTIONS) {
           timeLeft = Math.max(0, timeLeft - dt);
           document.getElementById("qCounter").textContent =
             `Question ${qIndex + 1} / ${TOTAL_QUESTIONS} • ${timeLeft.toFixed(1)}s`;
