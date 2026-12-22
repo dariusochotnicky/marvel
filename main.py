@@ -25,6 +25,13 @@ BROAD_QUESTIONS = [
     {"id": "q_cosmic", "cat": "Cosmic Marvel", "filter": "cosmic", "q": "Name a cosmic character, entity, planet, realm, or event:"},
     {"id": "q_artifact", "cat": "Weapons & Realms", "filter": "artifact", "q": "Name a Marvel weapon, relic, artifact, or iconic location:"},
     {"id": "q_sony", "cat": "Sony & Symbiotes", "filter": "sony", "q": "Name a character or entity from Sony's Spider-Verse / symbiote lore:"},
+    {"id": "q_hero", "cat": "Heroes & Allies", "filter": "hero", "q": "Name a Marvel hero or ally:"},
+    {"id": "q_team_member", "cat": "Teams & Rosters", "filter": "team_member", "q": "Name a character known for joining Marvel teams:"},
+    {"id": "q_earth", "cat": "Earthbound Lore", "filter": "earth", "q": "Name a character, team, place, or event tied to Earth:"},
+    {"id": "q_magic", "cat": "Mystic & Magic", "filter": "magic", "q": "Name a sorcerer, relic, realm, or magical Marvel threat:"},
+    {"id": "q_mythic", "cat": "Gods & Myth", "filter": "mythic", "q": "Name a god, mythic entity, weapon, or realm in Marvel:"},
+    {"id": "q_street", "cat": "Street-Level", "filter": "street", "q": "Name a street-level hero, vigilante, or villain:"},
+    {"id": "q_event", "cat": "Events & Sagas", "filter": "event", "q": "Name a major Marvel storyline, war, or crossover event:"},
 ]
 
 
@@ -221,40 +228,42 @@ GAME_HTML = """<!DOCTYPE html>
       padding: 16px 12px;
     }
     .app {
-      width: 100%;
-      max-width: 840px;
+      width: 100%; max-width: 840px;
       background: rgba(13, 21, 38, 0.95);
       border: 1px solid rgba(248, 113, 113, 0.25);
-      border-radius: 22px;
-      padding: 20px;
+      border-radius: 22px; padding: 20px;
       box-shadow: 0 25px 65px rgba(0, 0, 0, 0.65);
     }
     .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
     }
     .brand { font-size: 1.65rem; font-weight: 900; letter-spacing: 0.14em; color: #ef4444; }
     .brand span { color: #facc15; }
     .icon-btn {
-      background: #080e1a; color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 999px; padding: 6px 12px;
-      font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      background: #080e1a; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
     }
     .icon-btn:hover { border-color: #facc15; }
 
     .lobby-box {
-      background: rgba(8, 14, 26, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(8, 14, 26, 0.88); border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 18px; padding: 28px 22px; text-align: center;
     }
     .lobby-box h1 { font-size: 1.75rem; margin-bottom: 8px; }
-    .lobby-sub { color: #cbd5e1; font-size: 0.94rem; max-width: 560px; margin: 0 auto 20px; line-height: 1.5; }
+    .lobby-sub { color: #cbd5e1; font-size: 0.94rem; max-width: 560px; margin: 0 auto 18px; line-height: 1.5; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      max-width: 520px; margin: 0 auto 20px;
+    }
+    @media (max-width: 540px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card {
+      background: #050912; border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px; padding: 10px 8px;
+    }
+    .stat-val { font-size: 1.2rem; font-weight: 900; color: #facc15; }
+    .stat-lbl { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+    .lobby-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     .locked-note { color: #fbbf24; font-weight: 700; margin-top: 12px; font-size: 0.9rem; }
 
     .game-arena { display: flex; flex-direction: column; gap: 14px; min-height: 76vh; }
@@ -269,8 +278,7 @@ GAME_HTML = """<!DOCTYPE html>
       background: rgba(9, 13, 22, 0.88); border: 1px solid rgba(250, 204, 21, 0.65);
       color: #fef08a; padding: 6px 14px; border-radius: 999px;
       font-weight: 900; font-size: 0.92rem; letter-spacing: 0.04em;
-      opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease;
-      pointer-events: none;
+      opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none;
     }
     .hit-badge.show { opacity: 1; transform: translateX(-50%) translateY(4px); }
     .hit-badge.oaa { border-color: #e879f9; color: #fae8ff; box-shadow: 0 0 22px rgba(232, 121, 249, 0.5); }
@@ -295,13 +303,12 @@ GAME_HTML = """<!DOCTYPE html>
     .btn.gold { background: #eab308; color: #090d16; }
     .btn.gold:hover { background: #ca8a04; }
     .btn.gold:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.ghost { background: #0f172a; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35); }
+    .btn.ghost:hover { border-color: #facc15; }
     .btn.continue-btn { background: #22c55e; color: #052e16; }
     .btn.continue-btn:hover { background: #16a34a; }
 
-    .footer-row {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; flex-wrap: wrap; min-height: 44px;
-    }
+    .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 44px; }
     .status-line { font-size: 0.92rem; font-weight: 700; }
     .continue-wrap { display: flex; align-items: center; gap: 10px; }
     .enter-hint { font-size: 0.8rem; color: #94a3b8; font-weight: 700; }
@@ -312,6 +319,7 @@ GAME_HTML = """<!DOCTYPE html>
     .summary-head { text-align: center; margin-bottom: 16px; }
     .summary-head h2 { font-size: 1.6rem; margin-bottom: 6px; }
     .summary-head p { color: #cbd5e1; margin-bottom: 14px; }
+    .summary-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; margin-bottom: 18px; }
     .hist-item {
       background: #080e1a; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 12px;
@@ -334,10 +342,7 @@ GAME_HTML = """<!DOCTYPE html>
     .tier-group { border: 1px solid rgba(148, 163, 184, 0.15); border-radius: 12px; padding: 10px 12px; background: #050912; }
     .tier-group-title { font-size: 0.82rem; font-weight: 800; margin-bottom: 6px; color: #e2e8f0; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      font-size: 0.76rem; padding: 3px 8px; border-radius: 999px;
-      background: rgba(148, 163, 184, 0.14); color: #cbd5e1;
-    }
+    .chip { font-size: 0.76rem; padding: 3px 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
     .chip.hit { background: rgba(74, 222, 128, 0.22); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.5); font-weight: 700; }
     .hidden { display: none !important; }
   </style>
@@ -355,15 +360,24 @@ GAME_HTML = """<!DOCTYPE html>
     <div id="lobbyView" class="lobby-box">
       <h1>MAVELLION</h1>
       <p class="lobby-sub">
-        7 daily Marvel questions, 25 seconds each. Press Enter after an answer to continue.
+        7 daily Marvel questions (from a 14-question rotation), 25 seconds each. Press Enter after an answer to continue.
       </p>
-      <button id="btnStartRound" class="btn gold" type="button">Start Round</button>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val" id="statPlayed">0</div><div class="stat-lbl">Played</div></div>
+        <div class="stat-card"><div class="stat-val" id="statStreak">0</div><div class="stat-lbl">Streak</div></div>
+        <div class="stat-card"><div class="stat-val" id="statBest">0</div><div class="stat-lbl">Best</div></div>
+        <div class="stat-card"><div class="stat-val" id="statAvg">0</div><div class="stat-lbl">Avg</div></div>
+      </div>
+      <div class="lobby-actions">
+        <button id="btnStartDaily" class="btn gold" type="button">Start Daily</button>
+        <button id="btnStartPractice" class="btn ghost" type="button">Practice (Unlimited)</button>
+      </div>
       <div id="lobbyLockedMsg" class="locked-note hidden"></div>
     </div>
 
     <div id="gameView" class="game-arena hidden">
       <div class="flight-half">
-        <canvas id="ironCanvas" width="800" height="330"></canvas>
+        <canvas id="ironCanvas"></canvas>
         <div id="hitBadge" class="hit-badge"></div>
       </div>
 
@@ -386,9 +400,13 @@ GAME_HTML = """<!DOCTYPE html>
 
     <div id="endView" class="summary-box hidden">
       <div class="summary-head">
-        <h2>Round Complete (7 / 7)</h2>
+        <h2 id="endTitle">Round Complete (7 / 7)</h2>
         <p id="endStats"></p>
-        <button id="btnEndLobby" class="btn gold" type="button">Lobby</button>
+        <div class="summary-actions">
+          <button id="btnShare" class="btn continue-btn" type="button">Share Result</button>
+          <button id="btnEndPractice" class="btn ghost" type="button">Play Practice</button>
+          <button id="btnEndLobby" class="btn gold" type="button">Lobby</button>
+        </div>
       </div>
       <div id="historyList" class="history-list"></div>
 
@@ -411,23 +429,30 @@ GAME_HTML = """<!DOCTYPE html>
       { id: "q_villain", cat: "Villains & Symbiotes", filter: "villain", q: "Name a Marvel villain, symbiote threat, or dark force:" },
       { id: "q_cosmic", cat: "Cosmic Marvel", filter: "cosmic", q: "Name a cosmic character, entity, planet, realm, or event:" },
       { id: "q_artifact", cat: "Weapons & Realms", filter: "artifact", q: "Name a Marvel weapon, relic, artifact, or iconic location:" },
-      { id: "q_sony", cat: "Sony & Symbiotes", filter: "sony", q: "Name a character or entity from Sony's Spider-Verse / symbiote lore:" }
+      { id: "q_sony", cat: "Sony & Symbiotes", filter: "sony", q: "Name a character or entity from Sony's Spider-Verse / symbiote lore:" },
+      { id: "q_hero", cat: "Heroes & Allies", filter: "hero", q: "Name a Marvel hero or ally:" },
+      { id: "q_team_member", cat: "Teams & Rosters", filter: "team_member", q: "Name a character known for joining Marvel teams:" },
+      { id: "q_earth", cat: "Earthbound Lore", filter: "earth", q: "Name a character, team, place, or event tied to Earth:" },
+      { id: "q_magic", cat: "Mystic & Magic", filter: "magic", q: "Name a sorcerer, relic, realm, or magical Marvel threat:" },
+      { id: "q_mythic", cat: "Gods & Myth", filter: "mythic", q: "Name a god, mythic entity, weapon, or realm in Marvel:" },
+      { id: "q_street", cat: "Street-Level", filter: "street", q: "Name a street-level hero, vigilante, or villain:" },
+      { id: "q_event", cat: "Events & Sagas", filter: "event", q: "Name a major Marvel storyline, war, or crossover event:" }
     ];
 
     function getPlayerId() {
       const k = "mavellion_player_id";
       let id = localStorage.getItem(k);
-      if (!id) {
-        id = "p_" + Math.random().toString(36).slice(2, 12);
-        localStorage.setItem(k, id);
-      }
+      if (!id) { id = "p_" + Math.random().toString(36).slice(2, 12); localStorage.setItem(k, id); }
       return id;
     }
 
     const PLAYER_ID = getPlayerId();
+    const STATS_KEY = "mavellion_daily_stats_v1";
     let DB = { tiers: {}, entries: [] };
     let serverDateStr = new Date().toISOString().slice(0, 10);
     let serverPlayedToday = false;
+    let lastFinishedRecord = null;
+    let lastFinishedMode = "daily";
 
     function normalizeText(str) {
       return str.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9\\s-]/g, "").trim();
@@ -450,6 +475,47 @@ GAME_HTML = """<!DOCTYPE html>
       };
     }
 
+    function loadStats() {
+      try { return JSON.parse(localStorage.getItem(STATS_KEY) || "{}"); } catch (e) { return {}; }
+    }
+
+    function recordDailyStats(dateStr, score) {
+      const s = loadStats();
+      if (s.lastDate === dateStr) return;
+      const prevDate = s.lastDate;
+      const plays = (s.plays || 0) + 1;
+      const totalScore = (s.totalScore || 0) + score;
+      const best = Math.max(s.best || 0, score);
+
+      let streak = 1;
+      if (prevDate) {
+        const prevDay = Math.floor(Date.parse(prevDate + "T00:00:00Z") / 86400000);
+        const curDay = Math.floor(Date.parse(dateStr + "T00:00:00Z") / 86400000);
+        streak = (curDay - prevDay === 1) ? (s.streak || 0) + 1 : 1;
+      }
+      const next = { lastDate: dateStr, plays, totalScore, best, streak };
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(next)); } catch (e) {}
+    }
+
+    function renderStats() {
+      const s = loadStats();
+      const plays = s.plays || 0;
+      document.getElementById("statPlayed").textContent = String(plays);
+      document.getElementById("statStreak").textContent = String(s.streak || 0);
+      document.getElementById("statBest").textContent = String(s.best || 0);
+      document.getElementById("statAvg").textContent = plays ? String(Math.round((s.totalScore || 0) / plays)) : "0";
+    }
+
+    function saveInProgress(mode, state) {
+      try { localStorage.setItem(`mavellion_inprogress_${mode}`, JSON.stringify(state)); } catch (e) {}
+    }
+    function loadInProgress(mode) {
+      try { return JSON.parse(localStorage.getItem(`mavellion_inprogress_${mode}`) || "null"); } catch (e) { return null; }
+    }
+    function clearInProgress(mode) {
+      try { localStorage.removeItem(`mavellion_inprogress_${mode}`); } catch (e) {}
+    }
+
     async function initApp() {
       try {
         const [dbRes, stRes] = await Promise.all([
@@ -465,7 +531,7 @@ GAME_HTML = """<!DOCTYPE html>
       } catch (e) {}
     }
 
-    // Iron Man + VFX
+    // Retina-aware Canvas + Iron Man + VFX
     const IRON_SPRITE = [
       "....RRR....", "...RRRRR...", "..RRYRYRR..", "..RRRRRRR..", "...RCCCYR..", "...RRRRRR..",
       "..RRRRRRRR.", ".RR.RRR.RR.", ".RR.RCR.RR.", ".YY.RRR.YY.", "....RRR....", "...RR.RR...",
@@ -474,6 +540,19 @@ GAME_HTML = """<!DOCTYPE html>
     const PALETTE = { R: "#dc2626", Y: "#facc15", C: "#38bdf8", F: "#fb923c" };
     const ironCanvas = document.getElementById("ironCanvas");
     const ironCtx = ironCanvas.getContext("2d");
+    let logicalW = 800, logicalH = 330;
+
+    function resizeCanvas() {
+      const rect = ironCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      logicalW = Math.round(rect.width);
+      logicalH = Math.round(rect.height);
+      ironCanvas.width = Math.round(logicalW * dpr);
+      ironCanvas.height = Math.round(logicalH * dpr);
+      ironCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
 
     let altitude = 0.08, altVel = 0, flameBoost = 0.25;
     let cameraZoom = 1.0, targetZoom = 1.0;
@@ -505,10 +584,8 @@ GAME_HTML = """<!DOCTYPE html>
     }
 
     function triggerIronFlight(pts, isMiss, name = "") {
-      if (isMiss) {
-        altVel = -0.55; flameBoost = 0.06; targetZoom = 1.0; return;
-      }
-      const w = ironCanvas.width, h = ironCanvas.height, cx = w * 0.5, cy = h * 0.5;
+      if (isMiss) { altVel = -0.55; flameBoost = 0.06; targetZoom = 1.0; return; }
+      const cx = logicalW * 0.5, cy = logicalH * 0.5;
       const ratio = pts / 100;
       altVel = 0.8 + ratio * 2.4; flameBoost = 0.85 + ratio * 1.6; targetZoom = 1.7 + ratio * 1.2;
       showHitBadge(`${name} • +${pts} pts`, pts);
@@ -540,7 +617,7 @@ GAME_HTML = """<!DOCTYPE html>
       flashAlpha = Math.max(0, flashAlpha - dt * 1.4);
       bannerAlpha = Math.max(0, bannerAlpha - dt * 0.85);
 
-      const w = ironCanvas.width, h = ironCanvas.height;
+      const w = logicalW, h = logicalH;
       ironCtx.clearRect(0, 0, w, h);
 
       const sxOff = (Math.random() - 0.5) * 2 * shakeAmt;
@@ -655,6 +732,7 @@ GAME_HTML = """<!DOCTYPE html>
     const continueWrap = document.getElementById("continueWrap");
     const btnContinue = document.getElementById("btnContinue");
 
+    let mode = "daily";
     let deck = [], qIndex = 0, score = 0, hits = 0, oaaHits = 0;
     let usedSet = new Set(), history = [];
     let timeLeft = SECONDS_PER_Q, locked = true, waitingContinue = false, lastTick = performance.now();
@@ -663,26 +741,32 @@ GAME_HTML = """<!DOCTYPE html>
       document.getElementById("lobbyView").classList.toggle("hidden", name !== "lobby");
       document.getElementById("gameView").classList.toggle("hidden", name !== "game");
       document.getElementById("endView").classList.toggle("hidden", name !== "end");
+      if (name === "game") requestAnimationFrame(resizeCanvas);
     }
 
     function refreshLobby() {
-      const btn = document.getElementById("btnStartRound");
+      renderStats();
+      const btn = document.getElementById("btnStartDaily");
       const note = document.getElementById("lobbyLockedMsg");
+      const savedDaily = loadInProgress("daily");
       if (serverPlayedToday) {
         btn.disabled = true;
-        btn.textContent = "Already Played Today";
+        btn.textContent = "Daily Completed";
         note.classList.remove("hidden");
-        note.textContent = `Today's (${serverDateStr}) run is locked on the server.`;
+        note.textContent = `Today's (${serverDateStr}) daily run is locked. Try Practice mode!`;
+      } else if (savedDaily && savedDaily.dateStr === serverDateStr) {
+        btn.disabled = false;
+        btn.textContent = "Resume Daily";
+        note.classList.add("hidden");
       } else {
         btn.disabled = false;
-        btn.textContent = "Start Round";
+        btn.textContent = "Start Daily";
         note.classList.add("hidden");
       }
     }
 
     function openLobby() {
-      locked = true; waitingContinue = false;
-      continueWrap.classList.add("hidden");
+      locked = true; waitingContinue = false; continueWrap.classList.add("hidden");
       refreshLobby(); showView("lobby");
     }
 
@@ -697,49 +781,76 @@ GAME_HTML = """<!DOCTYPE html>
       return copy.slice(0, TOTAL_QUESTIONS);
     }
 
-    function startRound() {
-      if (serverPlayedToday) { openLobby(); return; }
-      deck = buildDailyDeck();
-      qIndex = 0; score = 0; hits = 0; oaaHits = 0;
-      usedSet = new Set(); history = [];
+    function buildPracticeDeck() {
+      const copy = [...BROAD_QUESTIONS];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, TOTAL_QUESTIONS);
+    }
+
+    function persistCurrentRun() {
+      saveInProgress(mode, {
+        dateStr: serverDateStr,
+        deck, qIndex, score, hits, oaaHits,
+        used: [...usedSet], history, timeLeft
+      });
+    }
+
+    function startRound(selectedMode) {
+      mode = selectedMode;
+      if (mode === "daily" && serverPlayedToday) { openLobby(); return; }
+
+      const saved = loadInProgress(mode);
+      if (saved && (mode === "practice" || saved.dateStr === serverDateStr) && Array.isArray(saved.deck) && saved.deck.length === TOTAL_QUESTIONS) {
+        deck = saved.deck; qIndex = saved.qIndex || 0; score = saved.score || 0;
+        hits = saved.hits || 0; oaaHits = saved.oaaHits || 0;
+        usedSet = new Set(saved.used || []); history = saved.history || [];
+        timeLeft = typeof saved.timeLeft === "number" ? saved.timeLeft : SECONDS_PER_Q;
+      } else {
+        deck = mode === "daily" ? buildDailyDeck() : buildPracticeDeck();
+        qIndex = 0; score = 0; hits = 0; oaaHits = 0;
+        usedSet = new Set(); history = [];
+        timeLeft = SECONDS_PER_Q;
+        persistCurrentRun();
+      }
+
       document.getElementById("statusLine").textContent = "";
       continueWrap.classList.add("hidden");
       showView("game");
-      loadQuestion();
+      loadQuestion(true);
     }
 
-    function loadQuestion() {
+    function loadQuestion(keepSavedTime = false) {
       if (qIndex >= TOTAL_QUESTIONS) { finishRound(); return; }
       const item = deck[qIndex];
-      timeLeft = SECONDS_PER_Q;
-      locked = false;
-      waitingContinue = false;
-      ansInput.disabled = false;
-      btnSubmit.disabled = false;
+      if (!keepSavedTime) timeLeft = SECONDS_PER_Q;
+      locked = false; waitingContinue = false;
+      ansInput.disabled = false; btnSubmit.disabled = false;
       continueWrap.classList.add("hidden");
-      document.getElementById("qCounter").textContent = `Question ${qIndex + 1} / ${TOTAL_QUESTIONS} • ${timeLeft.toFixed(1)}s`;
+      const prefix = mode === "practice" ? "PRACTICE • " : "";
+      document.getElementById("qCounter").textContent = `${prefix}Question ${qIndex + 1} / ${TOTAL_QUESTIONS} • ${timeLeft.toFixed(1)}s`;
       document.getElementById("qPrompt").textContent = item.q;
-      ansInput.value = "";
-      ansInput.focus();
+      ansInput.value = ""; ansInput.focus();
     }
 
     function enterContinueState(record) {
       history.push(record);
-      locked = true;
-      waitingContinue = true;
-      ansInput.disabled = true;
-      btnSubmit.disabled = true;
+      locked = true; waitingContinue = true;
+      ansInput.disabled = true; btnSubmit.disabled = true;
+      persistCurrentRun();
       continueWrap.classList.remove("hidden");
       btnContinue.focus();
     }
 
     function continueNextQuestion() {
       if (!waitingContinue) return;
-      waitingContinue = false;
-      continueWrap.classList.add("hidden");
+      waitingContinue = false; continueWrap.classList.add("hidden");
       document.getElementById("statusLine").textContent = "";
       qIndex++;
-      loadQuestion();
+      persistCurrentRun();
+      loadQuestion(false);
     }
 
     async function submitAnswer(isTimeout = false) {
@@ -851,34 +962,64 @@ GAME_HTML = """<!DOCTYPE html>
       drawGroups();
     }
 
-    async function finishRound() {
-      locked = true; waitingContinue = false;
-      continueWrap.classList.add("hidden");
-      let record = { hits, oaa_hits: oaaHits, score, history, signature: "" };
-      try {
-        const res = await fetch("/api/finish", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            player_id: PLAYER_ID,
-            date_str: serverDateStr,
-            hits,
-            oaa_hits: oaaHits,
-            score,
-            history
-          })
-        });
-        const data = await res.json();
-        if (res.ok || res.status === 409) {
-          serverPlayedToday = true;
-          record = data.run || data;
-        }
-      } catch (e) {}
+    function ptsToEmoji(pts) {
+      if (pts === 100) return "🟪";
+      if (pts === 85) return "🟦";
+      if (pts === 60) return "🟨";
+      if (pts === 30) return "🟩";
+      if (pts === 15) return "🟧";
+      if (pts === 10) return "🟥";
+      return "⬛";
+    }
 
+    async function shareResult() {
+      if (!lastFinishedRecord) return;
+      const r = lastFinishedRecord;
+      const grid = (r.history || []).map((h) => ptsToEmoji(h.pts)).join("");
+      const tag = lastFinishedMode === "practice" ? "PRACTICE" : serverDateStr;
+      const text = `MAVELLION (${tag})\n${grid}\nScore: ${r.score} pts • Hits: ${r.hits}/${TOTAL_QUESTIONS} • OAA: ${r.oaa_hits}×`;
+      const btn = document.getElementById("btnShare");
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "Copied!";
+      } catch (e) {
+        btn.textContent = "Copy Failed";
+      }
+      setTimeout(() => { btn.textContent = "Share Result"; }, 1600);
+    }
+
+    async function finishRound() {
+      locked = true; waitingContinue = false; continueWrap.classList.add("hidden");
+      clearInProgress(mode);
+      lastFinishedMode = mode;
+
+      let record = { hits, oaa_hits: oaaHits, score, history, signature: "" };
+      if (mode === "daily") {
+        try {
+          const res = await fetch("/api/finish", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              player_id: PLAYER_ID, date_str: serverDateStr,
+              hits, oaa_hits: oaaHits, score, history
+            })
+          });
+          const data = await res.json();
+          if (res.ok || res.status === 409) {
+            serverPlayedToday = true;
+            record = data.run || data;
+          }
+        } catch (e) {}
+        recordDailyStats(serverDateStr, record.score);
+      }
+
+      lastFinishedRecord = record;
       showView("end");
+      document.getElementById("endTitle").textContent =
+        mode === "practice" ? "Practice Complete (7 / 7)" : "Daily Complete (7 / 7)";
       document.getElementById("endStats").textContent =
         `Valid: ${record.hits} / ${TOTAL_QUESTIONS} • ONE ABOVE ALL: ${record.oaa_hits}× • Total: ${record.score} pts` +
-        (record.signature ? ` • Verified #${record.signature}` : "");
+        (mode === "daily" && record.signature ? ` • Verified #${record.signature}` : "");
 
       const list = document.getElementById("historyList");
       list.innerHTML = "";
@@ -895,11 +1036,13 @@ GAME_HTML = """<!DOCTYPE html>
         `;
         list.appendChild(row);
       }
-
       renderKrillionBreakdown(record.history || [], deck);
     }
 
-    document.getElementById("btnStartRound").addEventListener("click", startRound);
+    document.getElementById("btnStartDaily").addEventListener("click", () => startRound("daily"));
+    document.getElementById("btnStartPractice").addEventListener("click", () => startRound("practice"));
+    document.getElementById("btnEndPractice").addEventListener("click", () => startRound("practice"));
+    document.getElementById("btnShare").addEventListener("click", shareResult);
     document.getElementById("btnLobby").addEventListener("click", openLobby);
     document.getElementById("btnEndLobby").addEventListener("click", openLobby);
     btnSubmit.addEventListener("click", () => submitAnswer(false));
@@ -907,8 +1050,7 @@ GAME_HTML = """<!DOCTYPE html>
     ansInput.addEventListener("keydown", (e) => { if (e.key === "Enter") submitAnswer(false); });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && waitingContinue && !document.getElementById("gameView").classList.contains("hidden")) {
-        e.preventDefault();
-        continueNextQuestion();
+        e.preventDefault(); continueNextQuestion();
       }
     });
     document.getElementById("btnSound").addEventListener("click", () => {
@@ -916,6 +1058,7 @@ GAME_HTML = """<!DOCTYPE html>
       document.getElementById("btnSound").textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF";
     });
 
+    let saveTimer = 0;
     function loop(now) {
       requestAnimationFrame(loop);
       const dt = Math.min(0.1, (now - lastTick) / 1000);
@@ -924,14 +1067,18 @@ GAME_HTML = """<!DOCTYPE html>
         updateAndDrawIronMan(dt, now);
         if (!locked && !waitingContinue && qIndex < TOTAL_QUESTIONS) {
           timeLeft = Math.max(0, timeLeft - dt);
+          const prefix = mode === "practice" ? "PRACTICE • " : "";
           document.getElementById("qCounter").textContent =
-            `Question ${qIndex + 1} / ${TOTAL_QUESTIONS} • ${timeLeft.toFixed(1)}s`;
+            `${prefix}Question ${qIndex + 1} / ${TOTAL_QUESTIONS} • ${timeLeft.toFixed(1)}s`;
+          saveTimer += dt;
+          if (saveTimer >= 1.5) { saveTimer = 0; persistCurrentRun(); }
           if (timeLeft <= 0) submitAnswer(true);
         }
       }
     }
 
     initApp().then(() => {
+      resizeCanvas();
       openLobby();
       requestAnimationFrame(loop);
     });
