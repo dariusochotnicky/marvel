@@ -20,107 +20,108 @@ DB_PATH = BASE_DIR / "marvel_db.json"
 RUNS_PATH = BASE_DIR / "data" / "daily_runs.json"
 SECRET_KEY = os.environ.get("MAVELLION_SECRET", "mavellion-dev-secret-change-in-prod").encode("utf-8")
 
+# 100 viac niche otázok (bez príliš širokých "Name any character / MCU / Earth" otázok)
 BROAD_QUESTIONS = [
-    {"id": "q_001", "cat": "Marvel Characters", "filter": "character", "q": "Name any Marvel character (hero, villain, anti-hero, or cosmic being):"},
-    {"id": "q_002", "cat": "MCU & Live-Action", "filter": "mcu", "q": "Name anything tied to the MCU (characters, teams, places, artifacts, events):"},
-    {"id": "q_003", "cat": "Mutants & X-Lore", "filter": "mutant", "q": "Name a mutant, X-character, team, or mutant storyline:"},
-    {"id": "q_004", "cat": "Villains & Symbiotes", "filter": "villain", "q": "Name a Marvel villain, symbiote threat, or dark force:"},
-    {"id": "q_005", "cat": "Cosmic Marvel", "filter": "cosmic", "q": "Name a cosmic character, entity, planet, realm, or event:"},
-    {"id": "q_006", "cat": "Weapons & Realms", "filter": "artifact", "q": "Name a Marvel weapon, relic, artifact, or iconic location:"},
-    {"id": "q_007", "cat": "Sony & Symbiotes", "filter": "sony", "q": "Name a character or entity from Sony's Spider-Verse / symbiote lore:"},
-    {"id": "q_008", "cat": "Heroes & Allies", "filter": "hero", "q": "Name a Marvel hero or ally:"},
-    {"id": "q_009", "cat": "Teams & Rosters", "filter": "team_member", "q": "Name a character known for joining Marvel teams:"},
-    {"id": "q_010", "cat": "Earthbound Lore", "filter": "earth", "q": "Name a character, team, place, or event tied to Earth:"},
-    {"id": "q_011", "cat": "Mystic & Magic", "filter": "magic", "q": "Name a sorcerer, relic, realm, or magical Marvel threat:"},
-    {"id": "q_012", "cat": "Gods & Myth", "filter": "mythic", "q": "Name a god, mythic entity, weapon, or realm in Marvel:"},
-    {"id": "q_013", "cat": "Street-Level", "filter": "street", "q": "Name a street-level hero, vigilante, or villain:"},
-    {"id": "q_014", "cat": "Events & Sagas", "filter": "event", "q": "Name a major Marvel storyline, war, or crossover event:"},
-    {"id": "q_015", "cat": "Anti-Heroes", "filter": "antihero", "q": "Name a Marvel anti-hero or morally gray character:"},
-    {"id": "q_016", "cat": "Teams & Factions", "filter": "team", "q": "Name a Marvel team, organization, or faction:"},
-    {"id": "q_017", "cat": "Locations", "filter": "place", "q": "Name a Marvel city, planet, dimension, or base:"},
-    {"id": "q_018", "cat": "Fox X-Universe", "filter": "fox", "q": "Name a character, team, or event from Fox's X-Men / FF era:"},
-    {"id": "q_019", "cat": "Symbiote Hive", "filter": "symbiote", "q": "Name a symbiote, host, or symbiote-related threat:"},
-    {"id": "q_020", "cat": "Avengers Circle", "filter": "team_member", "q": "Name someone who has fought alongside the Avengers or a strike team:"},
-    {"id": "q_021", "cat": "Omega Threats", "filter": "villain", "q": "Name a mastermind, warlord, or world-ending Marvel villain:"},
-    {"id": "q_022", "cat": "Multiverse & Magic", "filter": "magic", "q": "Name an artifact, spellbook, or mystic being in Marvel:"},
-    {"id": "q_023", "cat": "New York Lore", "filter": "street", "q": "Name a character or villain tied to New York streets:"},
-    {"id": "q_024", "cat": "Galactic Empires", "filter": "cosmic", "q": "Name a cosmic ruler, herald, or deep-space force:"},
-    {"id": "q_025", "cat": "Relics & Armor", "filter": "artifact", "q": "Name an iconic suit, metal, sword, or relic in Marvel:"},
-    {"id": "q_026", "cat": "Spider-Verse", "filter": "sony", "q": "Name a Spider-Man ally, variant, or rogue from Spider-lore:"},
-    {"id": "q_027", "cat": "Mutant Nation", "filter": "mutant", "q": "Name an X-Man, Brotherhood member, or mutant ally:"},
-    {"id": "q_028", "cat": "MCU Phases", "filter": "mcu", "q": "Name a hero, villain, or artifact seen in MCU films/series:"},
-    {"id": "q_029", "cat": "Mythic Realms", "filter": "mythic", "q": "Name a pantheon figure or mythic weapon in Marvel:"},
-    {"id": "q_030", "cat": "Crossovers", "filter": "event", "q": "Name a Marvel event, crisis, or battle:"},
-    {"id": "q_031", "cat": "Earth Defenders", "filter": "hero", "q": "Name a hero who protects Earth from threats:"},
-    {"id": "q_032", "cat": "Secret Societies", "filter": "team", "q": "Name a covert agency, syndicate, or council in Marvel:"},
-    {"id": "q_033", "cat": "Off-World Bases", "filter": "place", "q": "Name a place outside Earth in Marvel:"},
-    {"id": "q_034", "cat": "Dark Arts", "filter": "magic", "q": "Name a demon, dark sorcerer, or cursed item:"},
-    {"id": "q_035", "cat": "Lethal Protectors", "filter": "antihero", "q": "Name a vigilante or anti-hero who bends the rules:"},
-    {"id": "q_036", "cat": "Clone & Variant Lore", "filter": "sony", "q": "Name a Spider-Verse villain, symbiote, or supporting character:"},
-    {"id": "q_037", "cat": "Academy & Youth", "filter": "mutant", "q": "Name a younger mutant or student-era X-character:"},
-    {"id": "q_038", "cat": "Infinity & Beyond", "filter": "cosmic", "q": "Name an abstract entity, Celestial, or cosmic threat:"},
-    {"id": "q_039", "cat": "Super-Soldiers & Tech", "filter": "mcu", "q": "Name an MCU character or piece of tech:"},
-    {"id": "q_040", "cat": "Cursed Gear", "filter": "artifact", "q": "Name a weapon or artifact with a heavy cost:"},
-    {"id": "q_041", "cat": "Crime Bosses", "filter": "street", "q": "Name a street-level crime lord, mercenary, or rival:"},
-    {"id": "q_042", "cat": "War & Ruin", "filter": "event", "q": "Name a war or cataclysm in Marvel history:"},
-    {"id": "q_043", "cat": "Legacy Mantles", "filter": "hero", "q": "Name a hero who carries a legacy name or mantle:"},
-    {"id": "q_044", "cat": "Strike Teams", "filter": "team", "q": "Name a squad, league, or team in Marvel:"},
-    {"id": "q_045", "cat": "Sanctums & Cities", "filter": "place", "q": "Name a famous location or nation in Marvel:"},
-    {"id": "q_046", "cat": "Fox Era Icons", "filter": "fox", "q": "Name a mutant or villain from the Fox movies:"},
-    {"id": "q_047", "cat": "Klyntar & Kin", "filter": "symbiote", "q": "Name a symbiote character or god connected to them:"},
-    {"id": "q_048", "cat": "Roster Staples", "filter": "team_member", "q": "Name a character who has served on a superhero team:"},
-    {"id": "q_049", "cat": "Global Threats", "filter": "earth", "q": "Name a threat or hero centered on Earth:"},
-    {"id": "q_050", "cat": "Sorcery Supreme", "filter": "magic", "q": "Name a magic user or mystic artifact:"},
-    {"id": "q_051", "cat": "Asgard & Olympus", "filter": "mythic", "q": "Name a god, valkyrie, or mythic realm:"},
-    {"id": "q_052", "cat": "Night Patrol", "filter": "street", "q": "Name a hero or anti-hero active at street level:"},
-    {"id": "q_053", "cat": "Saga Moments", "filter": "event", "q": "Name an iconic Marvel crossover or arc:"},
-    {"id": "q_054", "cat": "Deep Cut Roster", "filter": "character", "q": "Name any obscure or classic Marvel character:"},
-    {"id": "q_055", "cat": "MCU Cameos & Cast", "filter": "mcu", "q": "Name a supporting character, villain, or team from the MCU:"},
-    {"id": "q_056", "cat": "Krakoa & X-Men", "filter": "mutant", "q": "Name any mutant from X-lore:"},
-    {"id": "q_057", "cat": "Masterminds", "filter": "villain", "q": "Name any Marvel antagonist or villain:"},
-    {"id": "q_058", "cat": "Astral & Space", "filter": "cosmic", "q": "Name anything cosmic in Marvel:"},
-    {"id": "q_059", "cat": "Vault Items", "filter": "artifact", "q": "Name any Marvel artifact, stone, or weapon:"},
-    {"id": "q_060", "cat": "Spider-Rogues", "filter": "sony", "q": "Name any character tied to Spider-Man / Sony Marvel:"},
-    {"id": "q_061", "cat": "Vanguards", "filter": "hero", "q": "Name any Marvel hero:"},
-    {"id": "q_062", "cat": "Alliances", "filter": "team_member", "q": "Name a team-affiliated Marvel character:"},
-    {"id": "q_063", "cat": "Terran Lore", "filter": "earth", "q": "Name anything Earth-based in Marvel:"},
-    {"id": "q_064", "cat": "Arcane Lore", "filter": "magic", "q": "Name anything magical in Marvel:"},
-    {"id": "q_065", "cat": "Legends", "filter": "mythic", "q": "Name a mythic Marvel character or item:"},
-    {"id": "q_066", "cat": "Alleyways", "filter": "street", "q": "Name a street-tier Marvel figure:"},
-    {"id": "q_067", "cat": "Timelines", "filter": "event", "q": "Name a Marvel event or storyline:"},
-    {"id": "q_068", "cat": "Outlaws", "filter": "antihero", "q": "Name a Marvel anti-hero:"},
-    {"id": "q_069", "cat": "Syndicates", "filter": "team", "q": "Name a Marvel team or group:"},
-    {"id": "q_070", "cat": "Atlas", "filter": "place", "q": "Name a Marvel place or realm:"},
-    {"id": "q_071", "cat": "Multiverse Fox", "filter": "fox", "q": "Name a Fox-universe Marvel character or team:"},
-    {"id": "q_072", "cat": "Living Abyss", "filter": "symbiote", "q": "Name a symbiote or bonded host:"},
-    {"id": "q_073", "cat": "Powerhouses", "filter": "character", "q": "Name a heavy-hitter Marvel character:"},
-    {"id": "q_074", "cat": "Phase Check", "filter": "mcu", "q": "Name an MCU character, place, or event:"},
-    {"id": "q_075", "cat": "X-Archive", "filter": "mutant", "q": "Name a mutant hero, villain, or team:"},
-    {"id": "q_076", "cat": "Rogues Gallery", "filter": "villain", "q": "Name a villain from Marvel comics or film:"},
-    {"id": "q_077", "cat": "Star Charts", "filter": "cosmic", "q": "Name a cosmic being, world, or event:"},
-    {"id": "q_078", "cat": "Armory", "filter": "artifact", "q": "Name a weapon, armor, or relic from Marvel:"},
-    {"id": "q_079", "cat": "Web of Lore", "filter": "sony", "q": "Name a character from Spider-Verse / symbiotes:"},
-    {"id": "q_080", "cat": "Champions", "filter": "hero", "q": "Name a hero from the Marvel universe:"},
-    {"id": "q_081", "cat": "Assemble", "filter": "team_member", "q": "Name a character known for teamwork in Marvel:"},
-    {"id": "q_082", "cat": "Homeworld", "filter": "earth", "q": "Name a character, place, or team on Earth:"},
-    {"id": "q_083", "cat": "Sigils", "filter": "magic", "q": "Name a sorcerer, demon, or magic artifact:"},
-    {"id": "q_084", "cat": "Pantheon", "filter": "mythic", "q": "Name a god or mythic entity in Marvel:"},
-    {"id": "q_085", "cat": "Underworld", "filter": "street", "q": "Name a street-level hero or villain:"},
-    {"id": "q_086", "cat": "Chronicles", "filter": "event", "q": "Name a Marvel saga, war, or crossover:"},
-    {"id": "q_087", "cat": "Mavericks", "filter": "antihero", "q": "Name an anti-hero in Marvel:"},
-    {"id": "q_088", "cat": "Coalitions", "filter": "team", "q": "Name a team or organization in Marvel:"},
-    {"id": "q_089", "cat": "Domains", "filter": "place", "q": "Name a realm, planet, or city in Marvel:"},
-    {"id": "q_090", "cat": "Cerebro Log", "filter": "fox", "q": "Name a character from X-Men / Fox lore:"},
-    {"id": "q_091", "cat": "Codex", "filter": "symbiote", "q": "Name anything symbiote-related in Marvel:"},
-    {"id": "q_092", "cat": "Wildcard", "filter": "character", "q": "Name any Marvel character at all:"},
-    {"id": "q_093", "cat": "MCU Vault", "filter": "mcu", "q": "Name anything from the MCU:"},
-    {"id": "q_094", "cat": "Mutantkind", "filter": "mutant", "q": "Name any mutant in Marvel:"},
-    {"id": "q_095", "cat": "Nemesis", "filter": "villain", "q": "Name any Marvel villain:"},
-    {"id": "q_096", "cat": "Beyond", "filter": "cosmic", "q": "Name any cosmic Marvel entry:"},
-    {"id": "q_097", "cat": "Reliquary", "filter": "artifact", "q": "Name any Marvel weapon or artifact:"},
-    {"id": "q_098", "cat": "Symbiote Net", "filter": "sony", "q": "Name any Sony / Spider-Verse Marvel entry:"},
-    {"id": "q_099", "cat": "Allies", "filter": "hero", "q": "Name any Marvel hero:"},
-    {"id": "q_100", "cat": "Finale", "filter": "character", "q": "Name your favorite Marvel character:"},
+    {"id": "q_001", "cat": "Symbiote Hosts & Kin", "filter": "symbiote", "q": "Name a symbiote, bonded host, or Klyntar threat:"},
+    {"id": "q_002", "cat": "Mystic Relics & Tomes", "filter": "magic", "q": "Name a sorcerer, demon, spellbook, or cursed relic:"},
+    {"id": "q_003", "cat": "Pantheon & Realms", "filter": "mythic", "q": "Name a god, valkyrie, mythic weapon, or divine realm:"},
+    {"id": "q_004", "cat": "Fox Mutant Era", "filter": "fox", "q": "Name a character, team, or storyline from Fox's X/FF films:"},
+    {"id": "q_005", "cat": "Sony Spider-Lore", "filter": "sony", "q": "Name a Spider-Verse variant, rogue, or Sony-era character:"},
+    {"id": "q_006", "cat": "Major Crossovers", "filter": "event", "q": "Name a Marvel war, crisis, or crossover event:"},
+    {"id": "q_007", "cat": "Weapons & Armor", "filter": "artifact", "q": "Name an iconic Marvel weapon, suit, metal, or relic:"},
+    {"id": "q_008", "cat": "Off-World & Pocket Realms", "filter": "place", "q": "Name a Marvel planet, dimension, base, or hidden nation:"},
+    {"id": "q_009", "cat": "Covert & Strike Teams", "filter": "team", "q": "Name a specialized Marvel squad, agency, or faction:"},
+    {"id": "q_010", "cat": "Morally Gray Outlaws", "filter": "antihero", "q": "Name a Marvel anti-hero or lethal vigilante:"},
+    {"id": "q_011", "cat": "Abstract & Deep Space", "filter": "cosmic", "q": "Name a Celestial, herald, abstract entity, or cosmic menace:"},
+    {"id": "q_012", "cat": "Omega & Krakoa Mutants", "filter": "mutant", "q": "Name a mutant from X-Men, X-Force, or Krakoa lore:"},
+    {"id": "q_013", "cat": "Underworld & Syndicates", "filter": "street", "q": "Name a street-tier vigilante, crime boss, or merc:"},
+    {"id": "q_014", "cat": "Symbiote Villains", "filter": "symbiote", "q": "Name a hostile symbiote spawn or dark Klyntar force:"},
+    {"id": "q_015", "cat": "Dark Dimension Lore", "filter": "magic", "q": "Name a magic user or artifact tied to the arcane arts:"},
+    {"id": "q_016", "cat": "Asgardian Armory", "filter": "mythic", "q": "Name a Norse/mythic figure or weapon in Marvel:"},
+    {"id": "q_017", "cat": "Mutant Brotherhood", "filter": "fox", "q": "Name a mutant villain or rival from the Fox era:"},
+    {"id": "q_018", "cat": "Spider-Rogues Gallery", "filter": "sony", "q": "Name a Spider-Man villain or supporting cast member:"},
+    {"id": "q_019", "cat": "Multiverse Sagas", "filter": "event", "q": "Name a timeline-shattering or universe-wide Marvel arc:"},
+    {"id": "q_020", "cat": "Infinity & Vault Tech", "filter": "artifact", "q": "Name a stone, cube, reactor, or signature gadget:"},
+    {"id": "q_021", "cat": "Sanctums & Strongholds", "filter": "place", "q": "Name a notable headquarters, city, or realm:"},
+    {"id": "q_022", "cat": "Syndicates & Councils", "filter": "team", "q": "Name a secret society, council, or villain cabal:"},
+    {"id": "q_023", "cat": "Mercenaries & Revenants", "filter": "antihero", "q": "Name a Marvel character who walks the anti-hero line:"},
+    {"id": "q_024", "cat": "Heralds & Judges", "filter": "cosmic", "q": "Name a cosmic ruler, judge, or planet-scale being:"},
+    {"id": "q_025", "cat": "X-Force & Academy", "filter": "mutant", "q": "Name a student, telepath, or X-team member:"},
+    {"id": "q_026", "cat": "Hell's Kitchen & Noir", "filter": "street", "q": "Name a gritty street-level character in Marvel:"},
+    {"id": "q_027", "cat": "Symbiote Bonding", "filter": "symbiote", "q": "Name a character famous for bonding with a symbiote:"},
+    {"id": "q_028", "cat": "Eldritch Threats", "filter": "magic", "q": "Name a demon lord, mystic entity, or grimoire:"},
+    {"id": "q_029", "cat": "Olympus & Heliopolis", "filter": "mythic", "q": "Name a non-Asgardian god or mythic patron:"},
+    {"id_030", "cat": "Weapon X & Sentinels", "filter": "fox", "q": "Name a mutant weaponized or hunted in Fox lore:"},
+    {"id": "q_031", "cat": "Clone & Variant Net", "filter": "sony", "q": "Name a clone, alternate Spider, or symbiote host:"},
+    {"id": "q_032", "cat": "Civil & Mutant Wars", "filter": "event", "q": "Name a faction war or ideological conflict in Marvel:"},
+    {"id": "q_033", "cat": "Cursed Blades", "filter": "artifact", "q": "Name a sword, hammer, or relic with a dark legacy:"},
+    {"id": "q_034", "cat": "Negative & Quantum", "filter": "place", "q": "Name an exotic realm or micro/macro dimension:"},
+    {"id": "q_035", "cat": "Cosmic Factions", "filter": "team", "q": "Name an empire, corps, or spacefaring group:"},
+    {"id": "q_036", "cat": "Lethal Protectors", "filter": "antihero", "q": "Name an anti-hero known for brutal methods:"},
+    {"id": "q_037", "cat": "Annihilation Front", "filter": "cosmic", "q": "Name a threat or hero from cosmic Marvel:"},
+    {"id": "q_038", "cat": "Mutant Villains", "filter": "mutant", "q": "Name a mutant antagonist or mastermind:"},
+    {"id": "q_039", "cat": "Bounty & Hitmen", "filter": "street", "q": "Name an assassin, rival, or street villain:"},
+    {"id": "q_040", "cat": "Klyntar Pantheon", "filter": "symbiote", "q": "Name anything tied to symbiotes or Knull:"},
+    {"id": "q_041", "cat": "Sorcerer Circle", "filter": "magic", "q": "Name a character linked to magic or witchcraft:"},
+    {"id": "q_042", "cat": "Ragnarok & Doom", "filter": "mythic", "q": "Name a mythic destroyer, king, or artifact:"},
+    {"id": "q_043", "cat": "First Class & Days", "filter": "fox", "q": "Name a mutant from Fox's prequel or crossover films:"},
+    {"id": "q_044", "cat": "Daily Bugle & Allies", "filter": "sony", "q": "Name a Spider-Man ally, mentor, or villain:"},
+    {"id": "q_045", "cat": "Symbiote Crossovers", "filter": "event", "q": "Name a symbiote-centric or cosmic event:"},
+    {"id": "q_046", "cat": "Exotic Alloys", "filter": "artifact", "q": "Name a rare metal, shield, or tech artifact:"},
+    {"id": "q_047", "cat": "Sovereign Nations", "filter": "place", "q": "Name a fictional country or island nation in Marvel:"},
+    {"id": "q_048", "cat": "Mutant Squads", "filter": "team", "q": "Name an X-affiliated team or mutant faction:"},
+    {"id": "q_049", "cat": "Redemption Arcs", "filter": "antihero", "q": "Name a villain-turned-antihero or rogue ally:"},
+    {"id": "q_050", "cat": "Singularity Beings", "filter": "cosmic", "q": "Name an entity beyond normal planetary scale:"},
+    {"id": "q_051", "cat": "Telepaths & Speedsters", "filter": "mutant", "q": "Name a mutant hero with powers from X-lore:"},
+    {"id": "q_052", "cat": "Masked Vigilantes", "filter": "street", "q": "Name a street-level hero who patrols cities:"},
+    {"id": "q_053", "cat": "Deep Cut Symbiotes", "filter": "symbiote", "q": "Name a lesser-known symbiote or host:"},
+    {"id": "q_054", "cat": "Occult Artifacts", "filter": "magic", "q": "Name a book, wand, cloak, or mystic item:"},
+    {"id": "q_055", "cat": "Divine Patrons", "filter": "mythic", "q": "Name a mythic god, monster, or realm:"},
+    {"id": "q_056", "cat": "New Mutants Era", "filter": "fox", "q": "Name a character from Fox's extended mutant roster:"},
+    {"id": "q_057", "cat": "Sinister & Symbiote", "filter": "sony", "q": "Name a Spider-Man villain or symbiote threat:"},
+    {"id": "q_058", "cat": "Secret Wars & Siege", "filter": "event", "q": "Name a major Marvel storyline or crossover:"},
+    {"id": "q_059", "cat": "Reliquary Pieces", "filter": "artifact", "q": "Name a Marvel artifact or signature weapon:"},
+    {"id": "q_060", "cat": "Cosmic Arenas", "filter": "place", "q": "Name a junk world, moon, or space station:"},
+    {"id": "q_061", "cat": "Villain Teams", "filter": "team", "q": "Name a Marvel villain group or syndicate:"},
+    {"id": "q_062", "cat": "Midnight Outlaws", "filter": "antihero", "q": "Name a supernatural or street anti-hero:"},
+    {"id": "q_063", "cat": "Nova & Guardians", "filter": "cosmic", "q": "Name a cosmic character or empire figure:"},
+    {"id": "q_064", "cat": "Genosha & Limbo", "filter": "mutant", "q": "Name a mutant character tied to X-history:"},
+    {"id": "q_065", "cat": "Syndicate Enforcers", "filter": "street", "q": "Name a street-tier villain or vigilante:"},
+    {"id": "q_066", "cat": "Hive Mind", "filter": "symbiote", "q": "Name anything from the symbiote mythos:"},
+    {"id": "q_067", "cat": "Astral Sorcery", "filter": "magic", "q": "Name a mystic character or artifact:"},
+    {"id": "q_068", "cat": "Allfather & Kin", "filter": "mythic", "q": "Name a mythic Marvel character or relic:"},
+    {"id": "q_069", "cat": "Dark Phoenix Era", "filter": "fox", "q": "Name a Fox-era mutant, team, or event:"},
+    {"id": "q_070", "cat": "Spider-Verse Allies", "filter": "sony", "q": "Name a character from Spider-Verse / Sony lore:"},
+    {"id": "q_071", "cat": "Judgment & Reign", "filter": "event", "q": "Name a Marvel event, war, or saga:"},
+    {"id": "q_072", "cat": "Stark & Pym Tech", "filter": "artifact", "q": "Name a piece of Marvel gear, armor, or relic:"},
+    {"id": "q_073", "cat": "Hidden Sanctuaries", "filter": "place", "q": "Name a Marvel location, realm, or city:"},
+    {"id": "q_074", "cat": "Strike Factions", "filter": "team", "q": "Name a Marvel team or organization:"},
+    {"id": "q_075", "cat": "Wildcard Outlaws", "filter": "antihero", "q": "Name a Marvel anti-hero:"},
+    {"id": "q_076", "cat": "Eternal & Celestial", "filter": "cosmic", "q": "Name a cosmic Marvel entry:"},
+    {"id": "q_077", "cat": "Mutantkind Roster", "filter": "mutant", "q": "Name a mutant in Marvel:"},
+    {"id": "q_078", "cat": "Alleyway Legends", "filter": "street", "q": "Name a street-level Marvel figure:"},
+    {"id": "q_079", "cat": "Klyntar Spawn", "filter": "symbiote", "q": "Name a symbiote or host:"},
+    {"id": "q_080", "cat": "Grimoire & Sigil", "filter": "magic", "q": "Name something magical in Marvel:"},
+    {"id": "q_081", "cat": "Mythic Relics", "filter": "mythic", "q": "Name a god or mythic weapon:"},
+    {"id": "q_082", "cat": "Cerebro Files", "filter": "fox", "q": "Name a Fox-universe entry:"},
+    {"id": "q_083", "cat": "Web Variants", "filter": "sony", "q": "Name a Sony/Spider-Verse entry:"},
+    {"id": "q_084", "cat": "World-Shaking Arcs", "filter": "event", "q": "Name a Marvel crossover event:"},
+    {"id": "q_085", "cat": "Vault Weapons", "filter": "artifact", "q": "Name a Marvel weapon or artifact:"},
+    {"id": "q_086", "cat": "Outer Realms", "filter": "place", "q": "Name a Marvel realm or planet:"},
+    {"id": "q_087", "cat": "Rival Leagues", "filter": "team", "q": "Name a Marvel faction or team:"},
+    {"id": "q_088", "cat": "Lone Wolves", "filter": "antihero", "q": "Name a Marvel anti-hero or vigilante:"},
+    {"id": "q_089", "cat": "Starborn", "filter": "cosmic", "q": "Name a cosmic being or threat:"},
+    {"id": "q_090", "cat": "X-Archives", "filter": "mutant", "q": "Name an X-lore character or team:"},
+    {"id": "q_091", "cat": "City Shadows", "filter": "street", "q": "Name a street-tier character:"},
+    {"id": "q_092", "cat": "Symbiote Codex", "filter": "symbiote", "q": "Name a symbiote entity:"},
+    {"id": "q_093", "cat": "Arcane Sanctum", "filter": "magic", "q": "Name a mystic figure or relic:"},
+    {"id": "q_094", "cat": "Gods & Titans", "filter": "mythic", "q": "Name a mythic figure:"},
+    {"id": "q_095", "cat": "Mutant Films", "filter": "fox", "q": "Name a Fox-era character:"},
+    {"id": "q_096", "cat": "Spider-Chronicles", "filter": "sony", "q": "Name a Spider-Verse character:"},
+    {"id": "q_097", "cat": "Cataclysms", "filter": "event", "q": "Name a Marvel event:"},
+    {"id": "q_098", "cat": "Relics", "filter": "artifact", "q": "Name a Marvel artifact:"},
+    {"id": "q_099", "cat": "Realms", "filter": "place", "q": "Name a Marvel location:"},
+    {"id": "q_100", "cat": "Factions", "filter": "team", "q": "Name a Marvel team:"},
 ]
 
 
@@ -133,7 +134,7 @@ def normalize_text(s: str) -> str:
     return cleaned
 
 
-def load_marvel_db() -> tuple[dict, dict[str, dict], dict[str, list[dict]], list[str]]:
+def load_marvel_db() -> tuple[dict, dict[str, dict], list[str]]:
     default_tiers = {
         "10": "Civilian",
         "15": "Street Hero",
@@ -143,13 +144,12 @@ def load_marvel_db() -> tuple[dict, dict[str, dict], dict[str, list[dict]], list
         "100": "ONE ABOVE ALL",
     }
     if not DB_PATH.exists():
-        return {"tiers": default_tiers, "entries": []}, {}, {}, []
+        return {"tiers": default_tiers, "entries": []}, {}, []
 
     data = json.loads(DB_PATH.read_text(encoding="utf-8"))
     tiers = data.get("tiers", default_tiers)
     entries = []
     alias_index: dict[str, dict] = {}
-    by_category: dict[str, list[dict]] = {}
 
     for entry in data.get("entries", []):
         clean = {
@@ -167,13 +167,11 @@ def load_marvel_db() -> tuple[dict, dict[str, dict], dict[str, list[dict]], list
             nal = normalize_text(al)
             if nal and nal not in alias_index:
                 alias_index[nal] = clean
-        for cat in clean["categories"]:
-            by_category.setdefault(cat, []).append(clean)
 
-    return {"tiers": tiers, "entries": entries}, alias_index, by_category, list(alias_index.keys())
+    return {"tiers": tiers, "entries": entries}, alias_index, list(alias_index.keys())
 
 
-DB_CACHE, ALIAS_INDEX, BY_CATEGORY, ALL_KEYS = load_marvel_db()
+DB_CACHE, ALIAS_INDEX, ALL_KEYS = load_marvel_db()
 MEMORY_RUNS: dict[str, dict] = {}
 
 
@@ -239,39 +237,19 @@ def find_entry(raw_answer: str, filter_tag: str) -> dict | None:
     if not norm:
         return None
 
-    # O(1) presná zhoda
     entry = ALIAS_INDEX.get(norm)
-    if entry and (not filter_tag or filter_tag in entry["categories"] or filter_tag == "character"):
+    if entry and (not filter_tag or filter_tag in entry["categories"]):
         return entry
 
-    # Anti-cheat: veľmi krátke vstupy (1-2 znaky) nepúšťame cez fuzzy match
     if len(norm) <= 2:
         return None
 
     cutoff = 0.84 if len(norm) >= 6 else 0.88
     for match in get_close_matches(norm, ALL_KEYS, n=4, cutoff=cutoff):
         cand = ALIAS_INDEX[match]
-        if not filter_tag or filter_tag in cand["categories"] or filter_tag == "character":
+        if not filter_tag or filter_tag in cand["categories"]:
             return cand
     return None
-
-
-def get_examples(filter_tag: str, exclude_name: str | None = None) -> list[dict]:
-    pool = BY_CATEGORY.get(filter_tag, DB_CACHE["entries"])
-    pool = [e for e in pool if e["name"] != exclude_name]
-    low = [e for e in pool if e["pts"] <= 30]
-    high = [e for e in pool if e["pts"] >= 60]
-    picks = []
-    if low:
-        picks.append(random.choice(low))
-    if high:
-        picks.append(random.choice(high))
-    if len(picks) < 3 and pool:
-        extra = random.choice(pool)
-        if extra not in picks:
-            picks.append(extra)
-    tiers = DB_CACHE["tiers"]
-    return [{"name": e["name"], "pts": e["pts"], "label": tiers.get(str(e["pts"]), "")} for e in picks]
 
 
 class ValidateRequest(BaseModel):
@@ -309,7 +287,7 @@ def daily_status(request: Request, player_id: str = "anon"):
 def validate_answer(req: ValidateRequest):
     entry = find_entry(req.answer, req.filter_tag)
     if not entry:
-        return {"valid": False, "examples": get_examples(req.filter_tag)}
+        return {"valid": False}
     pts = entry["pts"]
     tiers = DB_CACHE["tiers"]
     return {
@@ -317,7 +295,6 @@ def validate_answer(req: ValidateRequest):
         "name": entry["name"],
         "pts": pts,
         "label": tiers.get(str(pts), f"{pts} pts"),
-        "examples": get_examples(req.filter_tag, exclude_name=entry["name"]),
     }
 
 
@@ -440,8 +417,6 @@ GAME_HTML = """<!DOCTYPE html>
 
     .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 44px; }
     .status-line { font-size: 0.92rem; font-weight: 700; }
-    .examples-row { margin-top: 6px; font-size: 0.8rem; color: #94a3b8; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .ex-chip { background: rgba(148, 163, 184, 0.14); color: #e2e8f0; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; }
     .continue-wrap { display: flex; align-items: center; gap: 10px; }
     .enter-hint { font-size: 0.8rem; color: #94a3b8; font-weight: 700; }
     .ok { color: #4ade80; } .omega-txt { color: #38bdf8; font-weight: 900; } .oaa-txt { color: #e879f9; font-weight: 900; }
@@ -470,9 +445,10 @@ GAME_HTML = """<!DOCTYPE html>
       border-radius: 999px; padding: 5px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
     }
     .tab-btn.active { background: #eab308; color: #090d16; border-color: #eab308; }
-    .tier-groups { display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto; }
-    .tier-group { border: 1px solid rgba(148, 163, 184, 0.15); border-radius: 12px; padding: 10px 12px; background: #050912; }
-    .tier-group-title { font-size: 0.82rem; font-weight: 800; margin-bottom: 6px; color: #e2e8f0; }
+    .tier-groups { display: flex; flex-direction: column; gap: 12px; max-height: 360px; overflow-y: auto; }
+    .tier-group { border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 12px; padding: 12px 14px; background: #050912; }
+    .tier-group-title { font-size: 0.86rem; font-weight: 800; color: #facc15; }
+    .tier-group-q { font-size: 0.78rem; color: #94a3b8; margin: 2px 0 8px; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip { font-size: 0.76rem; padding: 3px 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
     .chip.hit { background: rgba(74, 222, 128, 0.22); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.5); font-weight: 700; }
@@ -492,7 +468,7 @@ GAME_HTML = """<!DOCTYPE html>
     <div id="lobbyView" class="lobby-box">
       <h1>MAVELLION</h1>
       <p class="lobby-sub">
-        7 daily Marvel questions (from a 100-question pool), 25 seconds each. Press Enter after an answer to continue.
+        7 niche Marvel prompts per day (100-question pool), 25 seconds each. Press Enter after an answer to continue.
       </p>
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-val" id="statPlayed">0</div><div class="stat-lbl">Played</div></div>
@@ -521,10 +497,7 @@ GAME_HTML = """<!DOCTYPE html>
           <button id="btnSubmit" class="btn gold" type="button">Submit</button>
         </div>
         <div class="footer-row">
-          <div>
-            <div class="status-line" id="statusLine"></div>
-            <div class="examples-row" id="examplesRow"></div>
-          </div>
+          <div class="status-line" id="statusLine"></div>
           <div id="continueWrap" class="continue-wrap hidden">
             <span class="enter-hint">Press Enter to continue</span>
             <button id="btnContinue" class="btn continue-btn" type="button">Continue</button>
@@ -546,7 +519,7 @@ GAME_HTML = """<!DOCTYPE html>
       <div id="historyList" class="history-list"></div>
 
       <div class="krillion-panel">
-        <h3>All Possible Answers (Krillion Breakdown)</h3>
+        <h3>Possible Answers by Today's Questions</h3>
         <div class="tier-tabs" id="tierTabs"></div>
         <div class="tier-groups" id="tierGroups"></div>
       </div>
@@ -632,7 +605,6 @@ GAME_HTML = """<!DOCTYPE html>
       } catch (e) {}
     }
 
-    // Retina Canvas + Iron Man
     const IRON_SPRITE = [
       "....RRR....", "...RRRRR...", "..RRYRYRR..", "..RRRRRRR..", "...RCCCYR..", "...RRRRRR..",
       "..RRRRRRRR.", ".RR.RRR.RR.", ".RR.RCR.RR.", ".YY.RRR.YY.", "....RRR....", "...RR.RR...",
@@ -796,7 +768,6 @@ GAME_HTML = """<!DOCTYPE html>
       ironCtx.restore();
     }
 
-    // SFX
     let sfxEnabled = true, audioCtx = null;
     function playTone(freq, dur, type = "sine", vol = 0.07, endFreq = null) {
       if (!sfxEnabled) return;
@@ -829,7 +800,6 @@ GAME_HTML = """<!DOCTYPE html>
     const btnSubmit = document.getElementById("btnSubmit");
     const continueWrap = document.getElementById("continueWrap");
     const btnContinue = document.getElementById("btnContinue");
-    const examplesRow = document.getElementById("examplesRow");
 
     let mode = "daily";
     let deck = [], qIndex = 0, score = 0, hits = 0, oaaHits = 0;
@@ -868,11 +838,6 @@ GAME_HTML = """<!DOCTYPE html>
       saveInProgress(mode, { dateStr: serverDateStr, deck, qIndex, score, hits, oaaHits, used: [...usedSet], history, timeLeft });
     }
 
-    function renderExamples(examples) {
-      if (!examples || !examples.length) { examplesRow.innerHTML = ""; return; }
-      examplesRow.innerHTML = `Also valid: ` + examples.map((ex) => `<span class="ex-chip">${ex.name} (${ex.pts})</span>`).join("");
-    }
-
     function startRound(selectedMode) {
       mode = selectedMode;
       if (mode === "daily" && serverPlayedToday) { openLobby(); return; }
@@ -889,7 +854,6 @@ GAME_HTML = """<!DOCTYPE html>
         persistCurrentRun();
       }
       document.getElementById("statusLine").textContent = "";
-      examplesRow.innerHTML = "";
       continueWrap.classList.add("hidden");
       showView("game");
       loadQuestion(true);
@@ -902,7 +866,6 @@ GAME_HTML = """<!DOCTYPE html>
       locked = false; waitingContinue = false;
       ansInput.disabled = false; btnSubmit.disabled = false;
       continueWrap.classList.add("hidden");
-      examplesRow.innerHTML = "";
       const prefix = mode === "practice" ? "PRACTICE • " : "";
       document.getElementById("qCounter").textContent = `${prefix}Question ${qIndex + 1} / ${TOTAL_QUESTIONS} • ${timeLeft.toFixed(1)}s`;
       document.getElementById("qPrompt").textContent = item.q;
@@ -922,7 +885,6 @@ GAME_HTML = """<!DOCTYPE html>
       if (!waitingContinue) return;
       waitingContinue = false; continueWrap.classList.add("hidden");
       document.getElementById("statusLine").textContent = "";
-      examplesRow.innerHTML = "";
       qIndex++; persistCurrentRun(); loadQuestion(false);
     }
 
@@ -934,7 +896,7 @@ GAME_HTML = """<!DOCTYPE html>
       if (isTimeout) {
         playMissSfx(); triggerIronFlight(0, true);
         statusEl.innerHTML = `<span class="bad">Time's up</span>`;
-        enterContinueState({ qNum: qIndex + 1, cat: item.cat, filter: item.filter, label: "Timed Out", answer: "—", pts: 0 });
+        enterContinueState({ qNum: qIndex + 1, cat: item.cat, q: item.q, filter: item.filter, label: "Timed Out", answer: "—", pts: 0 });
         return;
       }
 
@@ -942,7 +904,7 @@ GAME_HTML = """<!DOCTYPE html>
       if (!raw.trim()) return;
 
       locked = true;
-      let res = { valid: false, examples: [] };
+      let res = { valid: false };
       try {
         const r = await fetch("/api/validate", {
           method: "POST",
@@ -965,17 +927,15 @@ GAME_HTML = """<!DOCTYPE html>
         playHitSfx(pts); triggerIronFlight(pts, false, res.name);
         const cls = pts === 100 ? "oaa-txt" : (pts === 85 ? "omega-txt" : "ok");
         statusEl.innerHTML = `<span class="${cls}">+${pts} pts (${res.label}) — ${res.name}</span>`;
-        renderExamples(res.examples);
-        enterContinueState({ qNum: qIndex + 1, cat: item.cat, filter: item.filter, label: res.label, answer: res.name, pts });
+        enterContinueState({ qNum: qIndex + 1, cat: item.cat, q: item.q, filter: item.filter, label: res.label, answer: res.name, pts });
       } else {
         locked = false; playMissSfx(); triggerIronFlight(0, true);
         statusEl.innerHTML = `<span class="bad">Wrong answer, try again!</span>`;
-        renderExamples(res.examples);
         ansInput.select(); ansInput.focus();
       }
     }
 
-    function renderKrillionBreakdown(runHistory, runDeck) {
+    function renderAnswersByQuestions(runHistory, runDeck) {
       const tiersOrder = ["100", "85", "60", "30", "15", "10"];
       const tabsEl = document.getElementById("tierTabs");
       const groupsEl = document.getElementById("tierGroups");
@@ -1002,24 +962,29 @@ GAME_HTML = """<!DOCTYPE html>
       function drawGroups() {
         groupsEl.innerHTML = "";
         const entries = DB.entries || [];
-        for (const q of (runDeck || [])) {
+        (runDeck || []).forEach((q, idx) => {
           const pool = entries.filter((e) => !q.filter || (e.categories || []).includes(q.filter));
-          const card = document.createElement("div");
-          card.className = "tier-group";
-          card.innerHTML = `<div class="tier-group-title">${q.cat}</div>`;
-          const chipsWrap = document.createElement("div");
-          chipsWrap.className = "chips";
           const shown = pool
             .filter((e) => activeTier === "ALL" || String(e.pts) === activeTier)
             .sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name));
+
+          const card = document.createElement("div");
+          card.className = "tier-group";
+          card.innerHTML = `
+            <div class="tier-group-title">#${idx + 1} • ${q.cat} (${shown.length})</div>
+            <div class="tier-group-q">${q.q}</div>
+          `;
+          const chipsWrap = document.createElement("div");
+          chipsWrap.className = "chips";
           for (const e of shown) {
             const chip = document.createElement("span");
             chip.className = "chip" + (hitNames.has(normalizeText(e.name)) ? " hit" : "");
             chip.textContent = `${e.name} (${e.pts})`;
             chipsWrap.appendChild(chip);
           }
-          card.appendChild(chipsWrap); groupsEl.appendChild(card);
-        }
+          card.appendChild(chipsWrap);
+          groupsEl.appendChild(card);
+        });
       }
       drawGroups();
     }
@@ -1080,7 +1045,7 @@ GAME_HTML = """<!DOCTYPE html>
           <span class="${ptsClass}">+${h.pts} pts</span>`;
         list.appendChild(row);
       }
-      renderKrillionBreakdown(record.history || [], deck);
+      renderAnswersByQuestions(record.history || [], deck);
     }
 
     document.getElementById("btnStartDaily").addEventListener("click", () => startRound("daily"));
