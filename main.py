@@ -1,14 +1,17 @@
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse, JSONResponse
-from pydantic import BaseModel
-from pathlib import Path
-from datetime import datetime, timezone
 import hashlib
 import hmac
 import json
 import os
+import random
 import re
 import unicodedata
+from datetime import datetime, timezone
+from difflib import get_close_matches
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, JSONResponse
+from pydantic import BaseModel
 
 app = FastAPI()
 
@@ -117,56 +120,60 @@ BROAD_QUESTIONS = [
     {"id": "q_097", "cat": "Reliquary", "filter": "artifact", "q": "Name any Marvel weapon or artifact:"},
     {"id": "q_098", "cat": "Symbiote Net", "filter": "sony", "q": "Name any Sony / Spider-Verse Marvel entry:"},
     {"id": "q_099", "cat": "Allies", "filter": "hero", "q": "Name any Marvel hero:"},
-    {"id": "q_100", "cat": "Finale", "filter": "character", "q": "Name your favorite Marvel character:"}
+    {"id": "q_100", "cat": "Finale", "filter": "character", "q": "Name your favorite Marvel character:"},
 ]
 
+
 def normalize_text(s: str) -> str:
-    nfkd = unicodedata.normalize("NFD", s)
-    no_accents = "".join(ch for ch in nfkd if unicodedata.category(ch) != "Mn")
-    cleaned = re.sub(r"[^a-z0-9\s-]", "", no_accents.lower()).strip()
-    return re.sub(r"\s+", " ", cleaned)
+    nfkd = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii")
+    cleaned = re.sub(r"[^a-z0-9\s]", " ", nfkd.lower())
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    if cleaned.startswith("the "):
+        cleaned = cleaned[4:]
+    return cleaned
 
 
-def levenshtein(a: str, b: str) -> int:
-    m, n = len(a), len(b)
-    dp = [[0] * (n + 1) for _ in range(m + 1)]
-    for i in range(m + 1):
-        dp[i][0] = i
-    for j in range(n + 1):
-        dp[0][j] = j
-    for i in range(1, m + 1):
-        for j in range(1, n + 1):
-            cost = 0 if a[i - 1] == b[j - 1] else 1
-            dp[i][j] = min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost)
-    return dp[m][n]
-
-
-def load_marvel_db() -> dict:
+def load_marvel_db() -> tuple[dict, dict[str, dict], dict[str, list[dict]], list[str]]:
+    default_tiers = {
+        "10": "Civilian",
+        "15": "Street Hero",
+        "30": "Avenger",
+        "60": "Cosmic",
+        "85": "Omega",
+        "100": "ONE ABOVE ALL",
+    }
     if not DB_PATH.exists():
-        return {"tiers": {"10": "Civilian", "15": "Street Hero", "30": "Avenger", "60": "Cosmic", "85": "Omega", "100": "ONE ABOVE ALL"}, "entries": []}
+        return {"tiers": default_tiers, "entries": []}, {}, {}, []
+
     data = json.loads(DB_PATH.read_text(encoding="utf-8"))
-    seen_terms = set()
-    cleaned_entries = []
+    tiers = data.get("tiers", default_tiers)
+    entries = []
+    alias_index: dict[str, dict] = {}
+    by_category: dict[str, list[dict]] = {}
+
     for entry in data.get("entries", []):
-        name = entry["name"]
-        norm_name = normalize_text(name)
-        aliases = []
-        for al in entry.get("aliases", []):
-            nal = normalize_text(al)
-            if nal and nal != norm_name and nal not in seen_terms:
-                seen_terms.add(nal)
-                aliases.append(al)
-        seen_terms.add(norm_name)
-        cleaned_entries.append({
-            "name": name,
-            "aliases": aliases,
+        clean = {
+            "name": entry["name"],
+            "aliases": entry.get("aliases", []),
             "categories": entry.get("categories", []),
             "pts": int(entry["pts"]),
-        })
-    return {"tiers": data.get("tiers", {}), "entries": cleaned_entries}
+        }
+        entries.append(clean)
+
+        norm_name = normalize_text(clean["name"])
+        if norm_name and norm_name not in alias_index:
+            alias_index[norm_name] = clean
+        for al in clean["aliases"]:
+            nal = normalize_text(al)
+            if nal and nal not in alias_index:
+                alias_index[nal] = clean
+        for cat in clean["categories"]:
+            by_category.setdefault(cat, []).append(clean)
+
+    return {"tiers": tiers, "entries": entries}, alias_index, by_category, list(alias_index.keys())
 
 
-DB_CACHE = load_marvel_db()
+DB_CACHE, ALIAS_INDEX, BY_CATEGORY, ALL_KEYS = load_marvel_db()
 MEMORY_RUNS: dict[str, dict] = {}
 
 
@@ -195,8 +202,7 @@ def get_persisted_run(player_id: str, date_str: str) -> dict | None:
     key = f"{date_str}:{player_id}"
     if key in MEMORY_RUNS:
         return MEMORY_RUNS[key]
-    disk = load_persisted_runs()
-    return disk.get(key)
+    return load_persisted_runs().get(key)
 
 
 def sign_run(player_id: str, date_str: str, score: int, hits: int) -> str:
@@ -206,6 +212,66 @@ def sign_run(player_id: str, date_str: str, score: int, hits: int) -> str:
 
 def current_utc_date() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def get_daily_questions(day_str: str, total: int = 7) -> list[dict]:
+    rng = random.Random(day_str)
+    pool = BROAD_QUESTIONS[:]
+    rng.shuffle(pool)
+    selected = []
+    used_filters = set()
+    for q in pool:
+        if len(selected) >= total:
+            break
+        if q["filter"] not in used_filters:
+            selected.append(q)
+            used_filters.add(q["filter"])
+    for q in pool:
+        if len(selected) >= total:
+            break
+        if q not in selected:
+            selected.append(q)
+    return selected
+
+
+def find_entry(raw_answer: str, filter_tag: str) -> dict | None:
+    norm = normalize_text(raw_answer)
+    if not norm:
+        return None
+
+    # O(1) presná zhoda
+    entry = ALIAS_INDEX.get(norm)
+    if entry and (not filter_tag or filter_tag in entry["categories"] or filter_tag == "character"):
+        return entry
+
+    # Anti-cheat: veľmi krátke vstupy (1-2 znaky) nepúšťame cez fuzzy match
+    if len(norm) <= 2:
+        return None
+
+    cutoff = 0.84 if len(norm) >= 6 else 0.88
+    for match in get_close_matches(norm, ALL_KEYS, n=4, cutoff=cutoff):
+        cand = ALIAS_INDEX[match]
+        if not filter_tag or filter_tag in cand["categories"] or filter_tag == "character":
+            return cand
+    return None
+
+
+def get_examples(filter_tag: str, exclude_name: str | None = None) -> list[dict]:
+    pool = BY_CATEGORY.get(filter_tag, DB_CACHE["entries"])
+    pool = [e for e in pool if e["name"] != exclude_name]
+    low = [e for e in pool if e["pts"] <= 30]
+    high = [e for e in pool if e["pts"] >= 60]
+    picks = []
+    if low:
+        picks.append(random.choice(low))
+    if high:
+        picks.append(random.choice(high))
+    if len(picks) < 3 and pool:
+        extra = random.choice(pool)
+        if extra not in picks:
+            picks.append(extra)
+    tiers = DB_CACHE["tiers"]
+    return [{"name": e["name"], "pts": e["pts"], "label": tiers.get(str(e["pts"]), "")} for e in picks]
 
 
 class ValidateRequest(BaseModel):
@@ -228,44 +294,31 @@ def get_db():
 
 
 @app.get("/api/daily-status")
-def daily_status(player_id: str = "anon"):
+def daily_status(request: Request, player_id: str = "anon"):
     date_str = current_utc_date()
     existing = get_persisted_run(player_id, date_str)
-    return {"date_str": date_str, "played": existing is not None, "run": existing}
+    return {
+        "date_str": date_str,
+        "played": existing is not None,
+        "run": existing,
+        "questions": get_daily_questions(date_str, total=7),
+    }
 
 
 @app.post("/api/validate")
 def validate_answer(req: ValidateRequest):
-    u_norm = normalize_text(req.answer)
-    if not u_norm:
-        return {"valid": False}
-
-    entries = DB_CACHE["entries"]
-    pool = [e for e in entries if not req.filter_tag or req.filter_tag in e["categories"]] or entries
+    entry = find_entry(req.answer, req.filter_tag)
+    if not entry:
+        return {"valid": False, "examples": get_examples(req.filter_tag)}
+    pts = entry["pts"]
     tiers = DB_CACHE["tiers"]
-
-    for e in pool:
-        terms = [e["name"], *e["aliases"]]
-        if any(normalize_text(t) == u_norm for t in terms):
-            pts = e["pts"]
-            return {"valid": True, "name": e["name"], "pts": pts, "label": tiers.get(str(pts), f"{pts} pts")}
-
-    best = None
-    best_dist = 999
-    for e in pool:
-        for t in [e["name"], *e["aliases"]]:
-            t_norm = normalize_text(t)
-            dist = levenshtein(u_norm, t_norm)
-            max_tol = 2 if len(t_norm) >= 7 else (1 if len(t_norm) >= 4 else 0)
-            if 0 < dist <= max_tol and dist < best_dist:
-                best_dist = dist
-                best = e
-
-    if best:
-        pts = best["pts"]
-        return {"valid": True, "name": best["name"], "pts": pts, "label": tiers.get(str(pts), f"{pts} pts")}
-
-    return {"valid": False}
+    return {
+        "valid": True,
+        "name": entry["name"],
+        "pts": pts,
+        "label": tiers.get(str(pts), f"{pts} pts"),
+        "examples": get_examples(req.filter_tag, exclude_name=entry["name"]),
+    }
 
 
 @app.post("/api/finish")
@@ -274,7 +327,6 @@ def finish_run(req: FinishRequest):
     existing = get_persisted_run(req.player_id, date_str)
     if existing is not None:
         return JSONResponse(status_code=409, content={"error": "Already completed today", "run": existing})
-
     sig = sign_run(req.player_id, date_str, req.score, req.hits)
     record = {
         "player_id": req.player_id,
@@ -305,18 +357,12 @@ GAME_HTML = """<!DOCTYPE html>
     body {
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: radial-gradient(circle at top, #28121c 0%, #090d16 62%);
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px 12px;
+      color: #f8fafc; min-height: 100vh; display: flex;
+      justify-content: center; align-items: center; padding: 16px 12px;
     }
     .app {
-      width: 100%; max-width: 840px;
-      background: rgba(13, 21, 38, 0.95);
-      border: 1px solid rgba(248, 113, 113, 0.25);
-      border-radius: 22px; padding: 20px;
+      width: 100%; max-width: 840px; background: rgba(13, 21, 38, 0.95);
+      border: 1px solid rgba(248, 113, 113, 0.25); border-radius: 22px; padding: 20px;
       box-shadow: 0 25px 65px rgba(0, 0, 0, 0.65);
     }
     .top {
@@ -353,19 +399,18 @@ GAME_HTML = """<!DOCTYPE html>
 
     .game-arena { display: flex; flex-direction: column; gap: 14px; min-height: 76vh; }
     .flight-half {
-      flex: 1; min-height: 38vh; background: #050912;
+      flex: 1; min-height: 36vh; background: #050912;
       border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 18px;
       overflow: hidden; position: relative;
     }
-    #ironCanvas { width: 100%; height: 100%; min-height: 260px; display: block; }
+    #ironCanvas { width: 100%; height: 100%; min-height: 250px; display: block; }
     .hit-badge {
       position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
       background: rgba(9, 13, 22, 0.88); border: 1px solid rgba(250, 204, 21, 0.65);
       color: #fef08a; padding: 6px 14px; border-radius: 999px;
-      font-weight: 900; font-size: 0.92rem; letter-spacing: 0.04em;
-      opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none;
+      font-weight: 900; font-size: 0.92rem; opacity: 0; transition: opacity 0.25s ease; pointer-events: none;
     }
-    .hit-badge.show { opacity: 1; transform: translateX(-50%) translateY(4px); }
+    .hit-badge.show { opacity: 1; }
     .hit-badge.oaa { border-color: #e879f9; color: #fae8ff; box-shadow: 0 0 22px rgba(232, 121, 249, 0.5); }
     .hit-badge.omega { border-color: #38bdf8; color: #e0f2fe; box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); }
 
@@ -395,6 +440,8 @@ GAME_HTML = """<!DOCTYPE html>
 
     .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 44px; }
     .status-line { font-size: 0.92rem; font-weight: 700; }
+    .examples-row { margin-top: 6px; font-size: 0.8rem; color: #94a3b8; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .ex-chip { background: rgba(148, 163, 184, 0.14); color: #e2e8f0; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; }
     .continue-wrap { display: flex; align-items: center; gap: 10px; }
     .enter-hint { font-size: 0.8rem; color: #94a3b8; font-weight: 700; }
     .ok { color: #4ade80; } .omega-txt { color: #38bdf8; font-weight: 900; } .oaa-txt { color: #e879f9; font-weight: 900; }
@@ -445,7 +492,7 @@ GAME_HTML = """<!DOCTYPE html>
     <div id="lobbyView" class="lobby-box">
       <h1>MAVELLION</h1>
       <p class="lobby-sub">
-        7 daily Marvel questions (from a 14-question rotation), 25 seconds each. Press Enter after an answer to continue.
+        7 daily Marvel questions (from a 100-question pool), 25 seconds each. Press Enter after an answer to continue.
       </p>
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-val" id="statPlayed">0</div><div class="stat-lbl">Played</div></div>
@@ -474,7 +521,10 @@ GAME_HTML = """<!DOCTYPE html>
           <button id="btnSubmit" class="btn gold" type="button">Submit</button>
         </div>
         <div class="footer-row">
-          <div class="status-line" id="statusLine"></div>
+          <div>
+            <div class="status-line" id="statusLine"></div>
+            <div class="examples-row" id="examplesRow"></div>
+          </div>
           <div id="continueWrap" class="continue-wrap hidden">
             <span class="enter-hint">Press Enter to continue</span>
             <button id="btnContinue" class="btn continue-btn" type="button">Continue</button>
@@ -507,23 +557,6 @@ GAME_HTML = """<!DOCTYPE html>
     const TOTAL_QUESTIONS = 7;
     const SECONDS_PER_Q = 25.0;
 
-    const BROAD_QUESTIONS = [
-      { id: "q_char", cat: "Marvel Characters", filter: "character", q: "Name any Marvel character (hero, villain, anti-hero, or cosmic being):" },
-      { id: "q_mcu", cat: "MCU & Live-Action", filter: "mcu", q: "Name anything tied to the MCU (characters, teams, places, artifacts, events):" },
-      { id: "q_mutant", cat: "Mutants & X-Lore", filter: "mutant", q: "Name a mutant, X-character, team, or mutant storyline:" },
-      { id: "q_villain", cat: "Villains & Symbiotes", filter: "villain", q: "Name a Marvel villain, symbiote threat, or dark force:" },
-      { id: "q_cosmic", cat: "Cosmic Marvel", filter: "cosmic", q: "Name a cosmic character, entity, planet, realm, or event:" },
-      { id: "q_artifact", cat: "Weapons & Realms", filter: "artifact", q: "Name a Marvel weapon, relic, artifact, or iconic location:" },
-      { id: "q_sony", cat: "Sony & Symbiotes", filter: "sony", q: "Name a character or entity from Sony's Spider-Verse / symbiote lore:" },
-      { id: "q_hero", cat: "Heroes & Allies", filter: "hero", q: "Name a Marvel hero or ally:" },
-      { id: "q_team_member", cat: "Teams & Rosters", filter: "team_member", q: "Name a character known for joining Marvel teams:" },
-      { id: "q_earth", cat: "Earthbound Lore", filter: "earth", q: "Name a character, team, place, or event tied to Earth:" },
-      { id: "q_magic", cat: "Mystic & Magic", filter: "magic", q: "Name a sorcerer, relic, realm, or magical Marvel threat:" },
-      { id: "q_mythic", cat: "Gods & Myth", filter: "mythic", q: "Name a god, mythic entity, weapon, or realm in Marvel:" },
-      { id: "q_street", cat: "Street-Level", filter: "street", q: "Name a street-level hero, vigilante, or villain:" },
-      { id: "q_event", cat: "Events & Sagas", filter: "event", q: "Name a major Marvel storyline, war, or crossover event:" }
-    ];
-
     function getPlayerId() {
       const k = "mavellion_player_id";
       let id = localStorage.getItem(k);
@@ -536,28 +569,12 @@ GAME_HTML = """<!DOCTYPE html>
     let DB = { tiers: {}, entries: [] };
     let serverDateStr = new Date().toISOString().slice(0, 10);
     let serverPlayedToday = false;
+    let serverDailyQuestions = [];
     let lastFinishedRecord = null;
     let lastFinishedMode = "daily";
 
     function normalizeText(str) {
       return str.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9\\s-]/g, "").trim();
-    }
-
-    function getTodayInfo() {
-      const dStr = serverDateStr;
-      const [y, m, d] = dStr.split("-").map(Number);
-      const dayNumber = Math.floor(Date.UTC(y, (m || 1) - 1, d || 1) / 86400000);
-      return { dateStr: dStr, dayNumber };
-    }
-
-    function seededRandom(seed) {
-      let t = seed >>> 0;
-      return function () {
-        t += 0x6D2B79F5;
-        let x = Math.imul(t ^ (t >>> 15), 1 | t);
-        x ^= x + Math.imul(x ^ (x >>> 7), 61 | x);
-        return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-      };
     }
 
     function loadStats() {
@@ -571,15 +588,13 @@ GAME_HTML = """<!DOCTYPE html>
       const plays = (s.plays || 0) + 1;
       const totalScore = (s.totalScore || 0) + score;
       const best = Math.max(s.best || 0, score);
-
       let streak = 1;
       if (prevDate) {
         const prevDay = Math.floor(Date.parse(prevDate + "T00:00:00Z") / 86400000);
         const curDay = Math.floor(Date.parse(dateStr + "T00:00:00Z") / 86400000);
         streak = (curDay - prevDay === 1) ? (s.streak || 0) + 1 : 1;
       }
-      const next = { lastDate: dateStr, plays, totalScore, best, streak };
-      try { localStorage.setItem(STATS_KEY, JSON.stringify(next)); } catch (e) {}
+      try { localStorage.setItem(STATS_KEY, JSON.stringify({ lastDate: dateStr, plays, totalScore, best, streak })); } catch (e) {}
     }
 
     function renderStats() {
@@ -612,11 +627,12 @@ GAME_HTML = """<!DOCTYPE html>
           const st = await stRes.json();
           serverDateStr = st.date_str || serverDateStr;
           serverPlayedToday = Boolean(st.played);
+          serverDailyQuestions = st.questions || [];
         }
       } catch (e) {}
     }
 
-    // Retina-aware Canvas + Iron Man + VFX
+    // Retina Canvas + Iron Man
     const IRON_SPRITE = [
       "....RRR....", "...RRRRR...", "..RRYRYRR..", "..RRRRRRR..", "...RCCCYR..", "...RRRRRR..",
       "..RRRRRRRR.", ".RR.RRR.RR.", ".RR.RCR.RR.", ".YY.RRR.YY.", "....RRR....", "...RR.RR...",
@@ -715,7 +731,6 @@ GAME_HTML = """<!DOCTYPE html>
 
       ironCtx.save();
       ironCtx.translate(sxOff, syOff);
-
       ironCtx.save();
       ironCtx.translate(focusX, focusY);
       ironCtx.scale(cameraZoom, cameraZoom);
@@ -759,7 +774,6 @@ GAME_HTML = """<!DOCTYPE html>
         ironCtx.beginPath(); ironCtx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ironCtx.stroke();
         ironCtx.restore();
       }
-
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.life -= dt * p.decay;
@@ -769,7 +783,6 @@ GAME_HTML = """<!DOCTYPE html>
         ironCtx.fillStyle = p.color; ironCtx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
         ironCtx.restore();
       }
-
       if (flashAlpha > 0) {
         ironCtx.save(); ironCtx.globalAlpha = flashAlpha; ironCtx.fillStyle = flashColor;
         ironCtx.fillRect(0, 0, w, h); ironCtx.restore();
@@ -816,6 +829,7 @@ GAME_HTML = """<!DOCTYPE html>
     const btnSubmit = document.getElementById("btnSubmit");
     const continueWrap = document.getElementById("continueWrap");
     const btnContinue = document.getElementById("btnContinue");
+    const examplesRow = document.getElementById("examplesRow");
 
     let mode = "daily";
     let deck = [], qIndex = 0, score = 0, hits = 0, oaaHits = 0;
@@ -835,18 +849,13 @@ GAME_HTML = """<!DOCTYPE html>
       const note = document.getElementById("lobbyLockedMsg");
       const savedDaily = loadInProgress("daily");
       if (serverPlayedToday) {
-        btn.disabled = true;
-        btn.textContent = "Daily Completed";
+        btn.disabled = true; btn.textContent = "Daily Completed";
         note.classList.remove("hidden");
         note.textContent = `Today's (${serverDateStr}) daily run is locked. Try Practice mode!`;
       } else if (savedDaily && savedDaily.dateStr === serverDateStr) {
-        btn.disabled = false;
-        btn.textContent = "Resume Daily";
-        note.classList.add("hidden");
+        btn.disabled = false; btn.textContent = "Resume Daily"; note.classList.add("hidden");
       } else {
-        btn.disabled = false;
-        btn.textContent = "Start Daily";
-        note.classList.add("hidden");
+        btn.disabled = false; btn.textContent = "Start Daily"; note.classList.add("hidden");
       }
     }
 
@@ -855,38 +864,18 @@ GAME_HTML = """<!DOCTYPE html>
       refreshLobby(); showView("lobby");
     }
 
-    function buildDailyDeck() {
-      const { dayNumber } = getTodayInfo();
-      const rng = seededRandom(dayNumber * 2654435761);
-      const copy = [...BROAD_QUESTIONS];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(rng() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy.slice(0, TOTAL_QUESTIONS);
-    }
-
-    function buildPracticeDeck() {
-      const copy = [...BROAD_QUESTIONS];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy.slice(0, TOTAL_QUESTIONS);
-    }
-
     function persistCurrentRun() {
-      saveInProgress(mode, {
-        dateStr: serverDateStr,
-        deck, qIndex, score, hits, oaaHits,
-        used: [...usedSet], history, timeLeft
-      });
+      saveInProgress(mode, { dateStr: serverDateStr, deck, qIndex, score, hits, oaaHits, used: [...usedSet], history, timeLeft });
+    }
+
+    function renderExamples(examples) {
+      if (!examples || !examples.length) { examplesRow.innerHTML = ""; return; }
+      examplesRow.innerHTML = `Also valid: ` + examples.map((ex) => `<span class="ex-chip">${ex.name} (${ex.pts})</span>`).join("");
     }
 
     function startRound(selectedMode) {
       mode = selectedMode;
       if (mode === "daily" && serverPlayedToday) { openLobby(); return; }
-
       const saved = loadInProgress(mode);
       if (saved && (mode === "practice" || saved.dateStr === serverDateStr) && Array.isArray(saved.deck) && saved.deck.length === TOTAL_QUESTIONS) {
         deck = saved.deck; qIndex = saved.qIndex || 0; score = saved.score || 0;
@@ -894,14 +883,13 @@ GAME_HTML = """<!DOCTYPE html>
         usedSet = new Set(saved.used || []); history = saved.history || [];
         timeLeft = typeof saved.timeLeft === "number" ? saved.timeLeft : SECONDS_PER_Q;
       } else {
-        deck = mode === "daily" ? buildDailyDeck() : buildPracticeDeck();
+        deck = serverDailyQuestions.length ? [...serverDailyQuestions] : [];
         qIndex = 0; score = 0; hits = 0; oaaHits = 0;
-        usedSet = new Set(); history = [];
-        timeLeft = SECONDS_PER_Q;
+        usedSet = new Set(); history = []; timeLeft = SECONDS_PER_Q;
         persistCurrentRun();
       }
-
       document.getElementById("statusLine").textContent = "";
+      examplesRow.innerHTML = "";
       continueWrap.classList.add("hidden");
       showView("game");
       loadQuestion(true);
@@ -914,6 +902,7 @@ GAME_HTML = """<!DOCTYPE html>
       locked = false; waitingContinue = false;
       ansInput.disabled = false; btnSubmit.disabled = false;
       continueWrap.classList.add("hidden");
+      examplesRow.innerHTML = "";
       const prefix = mode === "practice" ? "PRACTICE • " : "";
       document.getElementById("qCounter").textContent = `${prefix}Question ${qIndex + 1} / ${TOTAL_QUESTIONS} • ${timeLeft.toFixed(1)}s`;
       document.getElementById("qPrompt").textContent = item.q;
@@ -933,9 +922,8 @@ GAME_HTML = """<!DOCTYPE html>
       if (!waitingContinue) return;
       waitingContinue = false; continueWrap.classList.add("hidden");
       document.getElementById("statusLine").textContent = "";
-      qIndex++;
-      persistCurrentRun();
-      loadQuestion(false);
+      examplesRow.innerHTML = "";
+      qIndex++; persistCurrentRun(); loadQuestion(false);
     }
 
     async function submitAnswer(isTimeout = false) {
@@ -954,7 +942,7 @@ GAME_HTML = """<!DOCTYPE html>
       if (!raw.trim()) return;
 
       locked = true;
-      let res = { valid: false };
+      let res = { valid: false, examples: [] };
       try {
         const r = await fetch("/api/validate", {
           method: "POST",
@@ -967,25 +955,22 @@ GAME_HTML = """<!DOCTYPE html>
       if (res.valid) {
         const key = normalizeText(res.name);
         if (usedSet.has(key)) {
-          locked = false;
-          playMissSfx(); triggerIronFlight(0, true);
+          locked = false; playMissSfx(); triggerIronFlight(0, true);
           statusEl.innerHTML = `<span class="warn">Already used this round, try again</span>`;
-          ansInput.select(); ansInput.focus();
-          return;
+          ansInput.select(); ansInput.focus(); return;
         }
         usedSet.add(key);
         const pts = res.pts;
-        score += pts; hits++;
-        if (pts === 100) oaaHits++;
+        score += pts; hits++; if (pts === 100) oaaHits++;
         playHitSfx(pts); triggerIronFlight(pts, false, res.name);
-
         const cls = pts === 100 ? "oaa-txt" : (pts === 85 ? "omega-txt" : "ok");
         statusEl.innerHTML = `<span class="${cls}">+${pts} pts (${res.label}) — ${res.name}</span>`;
+        renderExamples(res.examples);
         enterContinueState({ qNum: qIndex + 1, cat: item.cat, filter: item.filter, label: res.label, answer: res.name, pts });
       } else {
-        locked = false;
-        playMissSfx(); triggerIronFlight(0, true);
+        locked = false; playMissSfx(); triggerIronFlight(0, true);
         statusEl.innerHTML = `<span class="bad">Wrong answer, try again!</span>`;
+        renderExamples(res.examples);
         ansInput.select(); ansInput.focus();
       }
     }
@@ -995,7 +980,6 @@ GAME_HTML = """<!DOCTYPE html>
       const tabsEl = document.getElementById("tierTabs");
       const groupsEl = document.getElementById("tierGroups");
       const hitNames = new Set((runHistory || []).map((h) => normalizeText(h.answer || "")));
-
       let activeTier = "ALL";
       tabsEl.innerHTML = "";
 
@@ -1007,8 +991,7 @@ GAME_HTML = """<!DOCTYPE html>
         b.addEventListener("click", () => {
           activeTier = key;
           tabsEl.querySelectorAll(".tab-btn").forEach((x) => x.classList.remove("active"));
-          b.classList.add("active");
-          drawGroups();
+          b.classList.add("active"); drawGroups();
         });
         tabsEl.appendChild(b);
       };
@@ -1019,29 +1002,23 @@ GAME_HTML = """<!DOCTYPE html>
       function drawGroups() {
         groupsEl.innerHTML = "";
         const entries = DB.entries || [];
-        const questions = runDeck && runDeck.length ? runDeck : BROAD_QUESTIONS;
-
-        for (const q of questions) {
+        for (const q of (runDeck || [])) {
           const pool = entries.filter((e) => !q.filter || (e.categories || []).includes(q.filter));
           const card = document.createElement("div");
           card.className = "tier-group";
           card.innerHTML = `<div class="tier-group-title">${q.cat}</div>`;
           const chipsWrap = document.createElement("div");
           chipsWrap.className = "chips";
-
           const shown = pool
             .filter((e) => activeTier === "ALL" || String(e.pts) === activeTier)
             .sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name));
-
           for (const e of shown) {
             const chip = document.createElement("span");
-            const isHit = hitNames.has(normalizeText(e.name));
-            chip.className = "chip" + (isHit ? " hit" : "");
+            chip.className = "chip" + (hitNames.has(normalizeText(e.name)) ? " hit" : "");
             chip.textContent = `${e.name} (${e.pts})`;
             chipsWrap.appendChild(chip);
           }
-          card.appendChild(chipsWrap);
-          groupsEl.appendChild(card);
+          card.appendChild(chipsWrap); groupsEl.appendChild(card);
         }
       }
       drawGroups();
@@ -1062,14 +1039,10 @@ GAME_HTML = """<!DOCTYPE html>
       const r = lastFinishedRecord;
       const grid = (r.history || []).map((h) => ptsToEmoji(h.pts)).join("");
       const tag = lastFinishedMode === "practice" ? "PRACTICE" : serverDateStr;
-      const text = `MAVELLION (${tag})\n${grid}\nScore: ${r.score} pts • Hits: ${r.hits}/${TOTAL_QUESTIONS} • OAA: ${r.oaa_hits}×`;
+      const text = `MAVELLION (${tag})\\n${grid}\\nScore: ${r.score} pts • Hits: ${r.hits}/${TOTAL_QUESTIONS} • OAA: ${r.oaa_hits}×`;
       const btn = document.getElementById("btnShare");
-      try {
-        await navigator.clipboard.writeText(text);
-        btn.textContent = "Copied!";
-      } catch (e) {
-        btn.textContent = "Copy Failed";
-      }
+      try { await navigator.clipboard.writeText(text); btn.textContent = "Copied!"; }
+      catch (e) { btn.textContent = "Copy Failed"; }
       setTimeout(() => { btn.textContent = "Share Result"; }, 1600);
     }
 
@@ -1077,31 +1050,21 @@ GAME_HTML = """<!DOCTYPE html>
       locked = true; waitingContinue = false; continueWrap.classList.add("hidden");
       clearInProgress(mode);
       lastFinishedMode = mode;
-
       let record = { hits, oaa_hits: oaaHits, score, history, signature: "" };
       if (mode === "daily") {
         try {
           const res = await fetch("/api/finish", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              player_id: PLAYER_ID, date_str: serverDateStr,
-              hits, oaa_hits: oaaHits, score, history
-            })
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ player_id: PLAYER_ID, date_str: serverDateStr, hits, oaa_hits: oaaHits, score, history })
           });
           const data = await res.json();
-          if (res.ok || res.status === 409) {
-            serverPlayedToday = true;
-            record = data.run || data;
-          }
+          if (res.ok || res.status === 409) { serverPlayedToday = true; record = data.run || data; }
         } catch (e) {}
         recordDailyStats(serverDateStr, record.score);
       }
-
       lastFinishedRecord = record;
       showView("end");
-      document.getElementById("endTitle").textContent =
-        mode === "practice" ? "Practice Complete (7 / 7)" : "Daily Complete (7 / 7)";
+      document.getElementById("endTitle").textContent = mode === "practice" ? "Practice Complete (7 / 7)" : "Daily Complete (7 / 7)";
       document.getElementById("endStats").textContent =
         `Valid: ${record.hits} / ${TOTAL_QUESTIONS} • ONE ABOVE ALL: ${record.oaa_hits}× • Total: ${record.score} pts` +
         (mode === "daily" && record.signature ? ` • Verified #${record.signature}` : "");
@@ -1113,12 +1076,8 @@ GAME_HTML = """<!DOCTYPE html>
         row.className = "hist-item";
         const ptsClass = h.pts === 100 ? "oaa-txt" : (h.pts === 85 ? "omega-txt" : (h.pts > 0 ? "ok" : "bad"));
         row.innerHTML = `
-          <div>
-            <div class="hist-q">#${h.qNum} • ${h.cat}</div>
-            <strong>${h.answer}</strong> <span style="color:#94a3b8;">(${h.label})</span>
-          </div>
-          <span class="${ptsClass}">+${h.pts} pts</span>
-        `;
+          <div><div class="hist-q">#${h.qNum} • ${h.cat}</div><strong>${h.answer}</strong> <span style="color:#94a3b8;">(${h.label})</span></div>
+          <span class="${ptsClass}">+${h.pts} pts</span>`;
         list.appendChild(row);
       }
       renderKrillionBreakdown(record.history || [], deck);
@@ -1153,8 +1112,7 @@ GAME_HTML = """<!DOCTYPE html>
         if (!locked && !waitingContinue && qIndex < TOTAL_QUESTIONS) {
           timeLeft = Math.max(0, timeLeft - dt);
           const prefix = mode === "practice" ? "PRACTICE • " : "";
-          document.getElementById("qCounter").textContent =
-            `${prefix}Question ${qIndex + 1} / ${TOTAL_QUESTIONS} • ${timeLeft.toFixed(1)}s`;
+          document.getElementById("qCounter").textContent = `${prefix}Question ${qIndex + 1} / ${TOTAL_QUESTIONS} • ${timeLeft.toFixed(1)}s`;
           saveTimer += dt;
           if (saveTimer >= 1.5) { saveTimer = 0; persistCurrentRun(); }
           if (timeLeft <= 0) submitAnswer(true);
@@ -1162,11 +1120,7 @@ GAME_HTML = """<!DOCTYPE html>
       }
     }
 
-    initApp().then(() => {
-      resizeCanvas();
-      openLobby();
-      requestAnimationFrame(loop);
-    });
+    initApp().then(() => { resizeCanvas(); openLobby(); requestAnimationFrame(loop); });
   </script>
 </body>
 </html>
